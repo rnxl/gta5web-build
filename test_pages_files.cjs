@@ -37,6 +37,13 @@ test('full-file streaming reconstructs exact original bytes and reuses manifest 
   assert.equal(await(await e.read('http://test.local/readme.txt')).text(),'ordinary-file');
   assert.equal(e.requests.filter(r=>r.path==='/pages-files.json').length,1);
 });
+test('navigation Requests retain their browser-created mode and identity',async()=>{
+  const request=new Request('http://test.local/play.html');
+  Object.defineProperty(request,'mode',{value:'navigate'});
+  let received;
+  const read=create({origin:'http://test.local',manifest:{schema:1,files:{}},fetcher:async input=>{received=input;return new Response('page')}});
+  assert.equal(await(await read(request)).text(),'page');assert.equal(received,request);
+});
 test('HEAD, suffix and unsatisfiable ranges never fetch unrelated chunks',async()=>{
   const e=fixture(),head=await e.read('http://test.local/runtime/game.wasm',{method:'HEAD'});
   assert.equal(head.headers.get('Content-Length'),'14');assert.equal(await head.text(),'');assert.equal(e.requests.length,1);

@@ -39,7 +39,9 @@
       return manifestPromise;
     }
     return async function pagesFetch(input,init){
-      const request=new Request(new URL(typeof input==='string'?input:input.url,origin),typeof input==='string'?init:input);
+      // Navigation requests have mode=navigate, which is invalid as a fresh
+      // RequestInit. Preserve the browser's existing Request object instead.
+      const request=input instanceof Request?(init?new Request(input,init):input):new Request(new URL(String(input),origin),init);
       const url=new URL(request.url);
       if(url.origin!==origin)throw Error('Foreign Pages asset origin is not allowed');
       const file=(await metadata()).files[url.pathname];

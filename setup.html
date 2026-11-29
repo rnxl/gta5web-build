@@ -68,6 +68,7 @@ async function checkFiles() {
     el('heading').textContent = s.online ? 'Online mode is enabled' : s.ready ? 'Game files are ready' : 'Game files are missing';
     el('status').textContent = s.online ? 'The game streams from playgta5.com. Internet access and an available upstream server are required.' : s.ready ? 'The snapshot passed its file check.' : 'Add the matching browser snapshot, or launch Launch-Online.cmd to stream the current live build.';
     el('play').textContent = s.online ? 'Start online game' : 'Start game';
+    el('play').href = s.online ? '/?low=1&cores=2&nocache=1' : '/';
     el('engine').textContent = s.wasm_valid ? 'WebAssembly signature found' : 'game.wasm is missing or invalid';
     el('files').textContent = `${s.missing_count.toLocaleString()} missing (${(s.missing_bytes / 1e9).toFixed(2)} GB), ${s.wrong_size_count.toLocaleString()} wrong size`;
     el('missing').replaceChildren();

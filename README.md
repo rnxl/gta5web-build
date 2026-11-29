@@ -28,6 +28,10 @@ stalled at engine startup. A playable session has not been verified. See
 .\Launch-Online.cmd
 ```
 
+The online launcher opens the low-memory preset with two engine cores and
+persistent cache disabled. This favors startup reliability over visual quality.
+Use `Launch-Online.cmd --profile standard` to use the site's automatic settings.
+
 For the archived snapshot or the missing-files setup page:
 
 Double-click **Launch-Local.cmd**, or run:

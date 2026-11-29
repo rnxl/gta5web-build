@@ -193,7 +193,7 @@ class HttpTests(unittest.TestCase):
         self.empty_server.online = True
         try:
             with patch('serve_local.urlopen', return_value=response) as upstream:
-                with urlopen(self.empty_origin + '/', timeout=10) as r:
+                with urlopen(self.empty_origin + '/?low=1&cores=2&nocache=1', timeout=10) as r:
                     self.assertEqual(r.read(), b'current live build')
                     self.assertEqual(r.headers['Cross-Origin-Embedder-Policy'], 'require-corp')
                 request = upstream.call_args.args[0]

@@ -157,7 +157,10 @@ class Handler(SimpleHTTPRequestHandler):
         for name in ('Range', 'Content-Type', 'Accept'):
             if name in self.headers:
                 headers[name] = self.headers[name]
-        request = Request(UPSTREAM + url.path + ('?' + url.query if url.query else ''),
+        # Startup flags are consumed by the page's JS, not the upstream HTML
+        # handler. Keep them in the browser URL without fragmenting its cache.
+        query = '' if url.path in ('/', '/index.html') else url.query
+        request = Request(UPSTREAM + url.path + ('?' + query if query else ''),
                           data=body, headers=headers, method=self.command)
         try:
             source = urlopen(request, timeout=60)
@@ -311,6 +314,8 @@ def main(argv=None):
     parser.add_argument('--check', action='store_true', help='print current inventory; exit 1 if incomplete')
     parser.add_argument('--online', action='store_true',
                         help='stream the current live site instead of using the archived snapshot')
+    parser.add_argument('--profile', choices=('low', 'standard'), default='low',
+                        help='online startup profile; low uses two cores and skips persistent cache')
     options = parser.parse_args(argv)
     try:
         root = resolve_root(options.root)
@@ -323,6 +328,8 @@ def main(argv=None):
         print('Startup failed: %s' % exc, file=sys.stderr)
         return 1
     address = 'http://localhost:%d/' % server.server_port
+    if options.online and options.profile == 'low':
+        address += '?low=1&cores=2&nocache=1'
     print('Snapshot folder: %s' % root, flush=True)
     print('File check: %d missing; %d wrong size; WASM signature %s' % (
         status['missing_count'], status['wrong_size_count'],

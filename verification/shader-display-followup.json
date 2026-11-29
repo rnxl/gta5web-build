@@ -44,7 +44,16 @@
     "battery_display_timeout_seconds": 240,
     "windows_settings_modified": false,
     "screen_wake_lock_accepted_in_game_free_browser_check": true,
-    "physical_observation": "pending 300-second interval and player feedback"
+    "physical_observation": "Five-minute game-free observation interval completed; player physical-screen feedback remains pending.",
+    "game_free_check": {
+      "visible_seconds_observed": 324,
+      "browser_screen_wake_lock_held": true,
+      "recent_system_log_minutes": 6,
+      "standby_entries": 0,
+      "standby_exits": 0,
+      "display_driver_resets": 0,
+      "player_physical_screen_result": "pending"
+    }
   },
   "branches": {
     "default": "release",

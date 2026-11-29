@@ -92,3 +92,8 @@ GPU stress testing was stopped after the whole-screen clarification. Native
 shader and recorder GPU results above were collected before that stop. The
 game-free wake-lock observation and subsequent driving result must be reported
 separately; no universal physical-display fix is claimed from unit tests.
+
+The game-free page reached 324 visible seconds with the wake-lock sentinel held.
+A subsequent six-minute Windows event-log review found no new standby entry,
+wake event or display-driver reset. The player's physical-screen observation
+remains pending, so this is not recorded as a resolved physical blackout.

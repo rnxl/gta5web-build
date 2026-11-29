@@ -1,5 +1,10 @@
 # GTA5Web archive — local launcher
 
+Public build tools and contributions: [rnxl/gta5web-build](https://github.com/rnxl/gta5web-build).
+Website: [gta2web.pages.dev](https://gta2web.pages.dev). Deployment configuration is maintained
+in the private website repository. See [CONTRIBUTING.md](CONTRIBUTING.md) and
+[CLOUDFLARE.md](CLOUDFLARE.md) for the build and hosting workflow.
+
 ## Standalone WASM build
 
 The direct-build workflow downloads the current engine and complete asset set

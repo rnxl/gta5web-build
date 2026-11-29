@@ -1,0 +1,37 @@
+# gta2web.pages.dev
+
+- Private website repository: `rnxl/gta5web`.
+- Public build and contributor repository: `rnxl/gta5web-build`.
+- Cloudflare Pages project: `gta2web`.
+- Production branch: `pre-release`; `release` stays at the accepted snapshot.
+- Framework: None.
+- Build command: `python3 build_pages.py --prepare`.
+- Output directory: `pages-dist`.
+
+Pages [limits individual assets to 25 MiB and Free sites to 20,000 files](https://developers.cloudflare.com/pages/platform/limits/).
+The package contains larger WASM binaries and game archives, so it cannot be uploaded
+unchanged. `build_pages.py` verifies the pinned source inventory, emits 20 MiB chunks
+for large files and adds a service-worker transport. Small assets retain their URLs.
+Large files retain their virtual URLs, MIME types and exact HTTP range behavior.
+Full reads stream one chunk at a time; range reads fetch only the relevant bytes.
+All runtime asset requests stay on the Pages origin. There is no asset proxy or R2 bill.
+
+The deployed launcher defaults to muted audio. The ordinary local build and the 512 MiB
+streaming floor are preserved. Packaging excludes local saves, recordings, browser
+profiles, traversal probes and unreferenced generated WASM revisions.
+
+For a clean build, `deployment/pinned/` supplies the exact page, data manifest and source
+lock used by the tested build. The pinned inventory checks every original downloaded
+file. Downloading approximately 24 GB requires sufficient build storage and bandwidth;
+[Pages builds have a 20-minute timeout](https://developers.cloudflare.com/pages/platform/limits/).
+If that limit prevents a clean remote build, prepare locally and deploy the completed
+`pages-dist` folder with an authenticated Wrangler installation:
+
+```powershell
+python build_pages.py --output pages-dist
+npx wrangler pages deploy pages-dist --project-name gta2web --branch pre-release
+```
+
+Never commit Cloudflare or GitHub credentials. GitHub source publication and a successful
+Pages deployment are distinct checks; confirm the production URL, isolation headers,
+byte ranges, WASM compilation and muted gameplay after deployment.

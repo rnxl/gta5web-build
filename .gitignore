@@ -7,3 +7,7 @@ standalone/
 standalone-*.zip
 standalone-smoke/
 work/
+pages-dist/
+pages-dist-*/
+.wrangler/
+node_modules/

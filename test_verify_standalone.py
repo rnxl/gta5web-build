@@ -47,6 +47,36 @@ class IntegrityTests(unittest.TestCase):
         self.assertFalse(result['ready'])
         self.assertEqual(len(result['unrecorded']), 2)
 
+    def native_fixture(self):
+        runtime=self.root/'runtime';runtime.mkdir()
+        content=b'\0asm\1\0\0\0\0\x02\x01x'
+        digest=hashlib.sha256(content).hexdigest();filename='game-'+digest+'.wasm'
+        (runtime/filename).write_bytes(content)
+        report={'module_file':filename,'output_sha256':digest,'output_bytes':len(content),
+                'source_sha256':hashlib.sha256(b'\0asm\1\0\0\0').hexdigest()}
+        (runtime/'native-bindings.json').write_text(json.dumps(report))
+        for name in ['loader.js','game.js','wgpu_worker.js','io_worker.js']:
+            (runtime/name).write_text('/runtime/'+filename)
+        for name in ['native-worker.js','native-client.js','game-memory.js','memory-monitor.js','script-globals.js','story-properties.js','models.json',
+                     'game-controls.js','game-performance.js','game-shell.js','game-shell.css','game-menu.js']:
+            (self.root/name).write_text('fixture')
+        return runtime/filename
+
+    def test_native_adapter_hash_source_and_loader_mapping_are_verified(self):
+        file=self.native_fixture()
+        self.assertTrue(verify(self.root)['native_adapter']['valid'])
+        content=file.read_bytes();file.write_bytes(content[:-1]+b'y')
+        self.assertTrue(verify(self.root,hashes=False)['ready'])
+        self.assertFalse(verify(self.root)['ready'])
+
+    def test_incomplete_or_escaping_native_adapters_never_pass(self):
+        self.native_fixture()
+        (self.root/'native-worker.js').unlink()
+        self.assertFalse(verify(self.root)['ready'])
+        report=self.root/'runtime/native-bindings.json'
+        data=json.loads(report.read_text());data['module_file']='../../outside.wasm';report.write_text(json.dumps(data))
+        self.assertFalse(verify(self.root)['native_adapter']['valid'])
+
 
 if __name__ == '__main__':
     unittest.main()

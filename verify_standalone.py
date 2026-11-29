@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,10 +37,42 @@ def verify(root, hashes=True):
     if wasm.is_file():
         with wasm.open('rb') as source:
             valid = source.read(8) == b'\0asm\1\0\0\0'
+    native = None
+    if (root / 'runtime').exists():
+        required = ['runtime/loader.js', 'runtime/game.js', 'runtime/wgpu_worker.js', 'runtime/io_worker.js',
+                    'runtime/native-bindings.json', 'native-worker.js', 'native-client.js',
+                    'game-memory.js', 'memory-monitor.js', 'script-globals.js', 'story-properties.js', 'models.json',
+                    'game-controls.js', 'game-performance.js', 'game-shell.js', 'game-shell.css', 'game-menu.js']
+        for name in required:
+            if not (root / name).is_file(): missing.append(name)
+        native = {'valid': False, 'sha256_checked': hashes}
+        try:
+            report = json.loads((root / 'runtime/native-bindings.json').read_text(encoding='utf-8'))
+            filename = report['module_file']
+            if not re.fullmatch(r'game-[0-9a-f]{64}\.wasm', filename):
+                raise ValueError('Invalid generated WASM filename')
+            file = root / 'runtime' / filename
+            if not file.is_file():
+                missing.append('runtime/' + filename)
+            else:
+                with file.open('rb') as source:
+                    signature = source.read(8) == b'\0asm\1\0\0\0'
+                    source.seek(0)
+                    actual = hashlib.file_digest(source, 'sha256').hexdigest() if hashes else report['output_sha256']
+                original_record = records.get('/b/' + lock['build'] + '/game.wasm', {})
+                native['valid'] = (signature and file.stat().st_size == report['output_bytes'] and
+                                   actual == report['output_sha256'] and filename == 'game-' + report['output_sha256'] + '.wasm' and
+                                   report['source_sha256'] == original_record.get('sha256') and
+                                   '/runtime/' + filename in (root / 'runtime/loader.js').read_text(encoding='utf-8'))
+                native['module_file'] = filename
+                if not native['valid']: changed.append('runtime/' + filename)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            native['error'] = str(error)
     return {'build': lock['build'], 'files': len(plan), 'sha256_checked': hashes,
             'missing': missing, 'changed': changed, 'unrecorded': unrecorded,
             'wasm_signature': valid,
-            'ready': not missing and not changed and not unrecorded and valid,
+            'native_adapter': native,
+            'ready': not missing and not changed and not unrecorded and valid and (native is None or native['valid']),
             'browser_gameplay': 'Separate browser verification required.'}
 
 

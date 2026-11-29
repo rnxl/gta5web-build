@@ -8,6 +8,9 @@ import re
 import shutil
 import threading
 import time
+from runtime_adapters import memory_workers, native_workers
+from wasm_native_bridge import build_native_module
+from model_catalog import build_catalog
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -166,11 +169,21 @@ def build_page(page):
 ''' + page[end:]
     page = page.replace('<head>', '''<head>
 <script>if (!navigator.serviceWorker?.controller || !crossOriginIsolated) location.replace('/index.html' + location.search);</script>
+<script>window.StandaloneSession = crypto.randomUUID();</script>
 <link rel="stylesheet" href="/game-shell.css">
 <script src="/game-performance.js"></script>
 <script src="/game-controls.js"></script>
+<script src="/game-memory.js"></script>
+<script src="/native-client.js"></script>
+<script src="/story-properties.js"></script>
+<script src="/memory-monitor.js"></script>
 <script src="/game-shell.js" defer></script>
 <script src="/game-menu.js" defer></script>''', 1)
+    page = page.replace('if (ev.data.engineMsg)', 'if (ev.data.nativeBridge) { StandaloneNative.attach(ev.data.nativeBridge); return; }\n\t\tif (ev.data.nativeError) { StandaloneNative.error(ev.data.nativeError); return; }\n\t\tif (ev.data.engineMsg)')
+    page = page.replace('rscMB: +(q.get', "ioCacheMB: +(q.get('iomb') || 128),\n\t\trscMB: +(q.get")
+    page = page.replace('ioCacheMB: +(q.get', 'session: window.StandaloneSession,\n\t\tioCacheMB: +(q.get')
+    page = page.replace('function installInput(memory, block, hasVsync) {', 'function installInput(memory, block, hasVsync) {\n    StandaloneMemoryMonitor.attach(memory);')
+    page = page.replace('const fromEngine = (d) => {', 'const fromEngine = (d) => { StandaloneMemoryMonitor.message(d);')
     return page
 
 
@@ -189,6 +202,7 @@ def adapt_workers(loader, gpu, io):
                        'fpsChannel.postMessage({ fps: fpsOverlayN * 1000 / (tn - fpsOverlayT), shaderFramesHeld: standalonePresentation.held });')
     # A static package never has the upstream host's pre-gzipped batch cache.
     io = replace_once(io, "if (compressed && bv && self.crypto && crypto.subtle && typeof DecompressionStream !== 'undefined') {", 'if (false) { // standalone: use the local batch adapter directly')
+    loader, gpu, io = memory_workers(loader, gpu, io)
     return {'loader.js': loader, 'wgpu_worker.js': gpu, 'io_worker.js': io}
 
 
@@ -197,12 +211,22 @@ def install_runtime(output, build):
     original = output / 'b' / build
     workers = adapt_workers(*[(original / name).read_text(encoding='utf-8') for name in ['loader.js', 'wgpu_worker.js', 'io_worker.js']])
     (output / 'runtime').mkdir(exist_ok=True)
+    binding_report = output / 'runtime/native-bindings.json'
+    pending_module = output / 'runtime/game.next.wasm'
+    build_native_module(original / 'game.wasm', pending_module, binding_report)
+    report = json.loads(binding_report.read_text())
+    module_name = 'game-' + report['output_sha256'] + '.wasm'
+    pending_module.replace(output / 'runtime' / module_name)
+    report['module_file'] = module_name
+    binding_report.write_text(json.dumps(report, indent=2), encoding='utf-8')
+    workers['loader.js'], workers['game.js'] = native_workers(workers['loader.js'], (original / 'game.js').read_text(encoding='utf-8'), '/runtime/' + module_name)
     for name, text in workers.items():
         (output / 'runtime' / name).write_text(text, encoding='utf-8')
     for source in (BASE / 'static-runtime').iterdir():
         if source.is_file():
             shutil.copyfile(source, output / source.name)
     (output / 'play.html').write_text(build_page((output / 'source-page.html').read_text(encoding='utf-8')), encoding='utf-8')
+    (output / 'models.json').write_text(json.dumps(build_catalog(output / 'data'), separators=(',', ':')), encoding='utf-8')
 
 
 def main():

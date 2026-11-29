@@ -1,0 +1,540 @@
+{
+  "schema": 1,
+  "scope": "Static evidence from exact pinned engine and selected owning Story scripts; no offsets from other builds.",
+  "evidence_rung": "read; browser runtime verification is maintained separately by the main agent",
+  "engine": {
+    "path": "standalone/b/d045dd0637/game.wasm",
+    "sha256": "c6445914eec76d7c63fe3893ce8e319a9af623a52cb0862cb30989274d4b26c9",
+    "selected_functions": [
+      {
+        "index": 1317,
+        "name": "rage::AES::AES(unsigned int)",
+        "body_sha256": "349bedfc8da61f5bb19545411b42e3fb81f053eb4fee4430a0ea6e449b8b3313"
+      },
+      {
+        "index": 1322,
+        "name": "rage::AES::Decrypt(void*, unsigned int)",
+        "body_sha256": "120d4c0be77f11f40218ce60ca205794357eba42ae32267711cbff30e65ffdd5"
+      },
+      {
+        "index": 18047,
+        "name": "rage::scrThread::GetInstructionSize(rage::scrProgram const&, int)",
+        "body_sha256": "b8187f0c9c7639a71020c5abd0ffe180e0116ccb7c45d2a68939602400418bb3"
+      },
+      {
+        "index": 18043,
+        "name": "rage::scrProgram::SetGlobals()",
+        "body_sha256": "270b39f54d0ac6bcaebc5e98b642899e2c608bbd7846c804a3218d49739d4ff7"
+      },
+      {
+        "index": 18102,
+        "name": "rage::scrThread::IsValidGlobal(rage::scrValue*)",
+        "body_sha256": "2e46c59bf28107f244e0a1d7056df9a3c25c7925160c28dd3e142a1f03c31c1e"
+      }
+    ]
+  },
+  "sources": {
+    "main": {
+      "archive": "standalone/data/x64/levels/gta5/script/script.rpf",
+      "entry": {
+        "index": 674,
+        "name": "main.ysc",
+        "raw_hex": "983527100a599a890108d601000000c0",
+        "kind": "resource"
+      },
+      "archive_byte_offset": 322220544,
+      "stored_bytes": 659495,
+      "stored_sha256": "7f0f238b397af4c30fe7d3e8cdbf6762df06f2ae6bdce5891d3cc7229cbcd998",
+      "full_bytes": 1794048,
+      "full_sha256": "c47dc82c2b9d47064b9499daf4a67952d1dc85e8dbe0f937b882ba6f8d15a540",
+      "method": "strip16_then_AES256_ECB_then_raw_DEFLATE"
+    },
+    "vehicle_gen_controller": {
+      "archive": "standalone/data/x64/levels/gta5/script/script.rpf",
+      "entry": {
+        "index": 1015,
+        "name": "vehicle_gen_controller.ysc",
+        "raw_hex": "2a4f107602a0488b80c00200000000c0",
+        "kind": "resource"
+      },
+      "archive_byte_offset": 378617856,
+      "stored_bytes": 161296,
+      "stored_sha256": "1f6e1ddae377ccd50d940e02ff2cf787c25320c991b9e1a81441c29bea52e5be",
+      "full_bytes": 434176,
+      "full_sha256": "63770e211cdc932a6e5a7b0dcfd6fae59abea07454112d2d2405055ee2173793",
+      "method": "strip16_then_AES256_ECB_then_raw_DEFLATE"
+    }
+  },
+  "format_sources": [
+    {
+      "url": "https://github.com/dexyfex/CodeWalker/blob/master/CodeWalker.Core/GameFiles/RpfFile.cs",
+      "supports": "RPF7 AES0x0FFFFFF9; OPEN0x4E45504F; 16byte entries; resource offset in512byte units; AES resource decrypt and rawDEFLATE"
+    },
+    {
+      "url": "https://github.com/Jaycadox/ysc-utils/blob/master/src/ysc.rs",
+      "supports": "64bitYSC header and paged bytecode/string pointers"
+    },
+    {
+      "url": "https://github.com/Jaycadox/ysc-utils/blob/master/src/disassemble.rs",
+      "supports": "Opcode enum and operand conventions; framing separately checked against pinned engine"
+    }
+  ],
+  "framing": {
+    "owning_function_index": 18047,
+    "initialized_instruction_size_table_byte_address": 4593040,
+    "table131_sha256": "547aabd442737975ccd972fe0934219540cf854cf964ffd0cd25b6cd529a3bab",
+    "main_instructions_decoded": 461890,
+    "main_functions": 2186,
+    "storage_instructions_decoded": 106147,
+    "storage_functions": 605
+  },
+  "businesses": {
+    "global_root": 122726,
+    "structure_offset": 24904,
+    "array_length_global": 147630,
+    "record_stride_slots": 4,
+    "owner_first_global": 147631,
+    "unowned_enum": 145,
+    "owner_enums": {
+      "0": "Michael",
+      "1": "Franklin",
+      "2": "Trevor"
+    },
+    "restriction_enum145": "Any Story character.",
+    "purchase_flags_or_mask": 3,
+    "flag1_semantics": "The property income path requires mask1.",
+    "flag2_semantics": "Mask2 is set in the purchase path; no stronger semantic name is inferred.",
+    "current_story_character_global": 129949,
+    "controller_runtime_flags_first_global": 121194,
+    "controller_owned_blip_mask": 32,
+    "owned_blip_sprite": 374,
+    "owned_blip_colours": {
+      "0": 42,
+      "1": 43,
+      "2": 44
+    },
+    "mappings": [
+      {
+        "index": 0,
+        "label": "PN_TOWI",
+        "stat": "PROP_BOUGHT_TOWI",
+        "hash": 1214599177,
+        "ownerRestriction": 1,
+        "ownerGlobal": 147631,
+        "flagsGlobal": 147633,
+        "statReturnBytecode": 1084298
+      },
+      {
+        "index": 1,
+        "label": "PN_TAXI",
+        "stat": "PROP_BOUGHT_TAXI",
+        "hash": 376570353,
+        "ownerRestriction": 1,
+        "ownerGlobal": 147635,
+        "flagsGlobal": 147637,
+        "statReturnBytecode": 1084348
+      },
+      {
+        "index": 2,
+        "label": "PN_TRAF",
+        "stat": "PROP_BOUGHT_TRAF",
+        "hash": 967323175,
+        "ownerRestriction": 2,
+        "ownerGlobal": 147639,
+        "flagsGlobal": 147641,
+        "statReturnBytecode": 1084403
+      },
+      {
+        "index": 3,
+        "label": "PN_SOCO",
+        "stat": "PROP_BOUGHT_SOCO",
+        "hash": 1787919671,
+        "ownerRestriction": 145,
+        "ownerGlobal": 147643,
+        "flagsGlobal": 147645,
+        "statReturnBytecode": 1084447
+      },
+      {
+        "index": 4,
+        "label": "PN_CMSH",
+        "stat": "PROP_BOUGHT_CMSH",
+        "hash": 1593841643,
+        "ownerRestriction": 1,
+        "ownerGlobal": 147647,
+        "flagsGlobal": 147649,
+        "statReturnBytecode": 1084491
+      },
+      {
+        "index": 5,
+        "label": "PN_CINV",
+        "stat": "PROP_BOUGHT_CINV",
+        "hash": 4044077240,
+        "ownerRestriction": 0,
+        "ownerGlobal": 147651,
+        "flagsGlobal": 147653,
+        "statReturnBytecode": 1084541
+      },
+      {
+        "index": 6,
+        "label": "PN_CIND",
+        "stat": "PROP_BOUGHT_CIND",
+        "hash": 3509614818,
+        "ownerRestriction": 0,
+        "ownerGlobal": 147655,
+        "flagsGlobal": 147657,
+        "statReturnBytecode": 1084602
+      },
+      {
+        "index": 7,
+        "label": "PN_CINM",
+        "stat": "PROP_BOUGHT_CINM",
+        "hash": 1699455290,
+        "ownerRestriction": 0,
+        "ownerGlobal": 147659,
+        "flagsGlobal": 147661,
+        "statReturnBytecode": 1084663
+      },
+      {
+        "index": 8,
+        "label": "PN_GOLF",
+        "stat": "PROP_BOUGHT_GOLF",
+        "hash": 1606564553,
+        "ownerRestriction": 145,
+        "ownerGlobal": 147663,
+        "flagsGlobal": 147665,
+        "statReturnBytecode": 1084718
+      },
+      {
+        "index": 9,
+        "label": "PN_CSCR",
+        "stat": "PROP_BOUGHT_CSCR",
+        "hash": 3890044257,
+        "ownerRestriction": 145,
+        "ownerGlobal": 147667,
+        "flagsGlobal": 147669,
+        "statReturnBytecode": 1084768
+      },
+      {
+        "index": 10,
+        "label": "PN_WEED",
+        "stat": "PROP_BOUGHT_WEED",
+        "hash": 1257260115,
+        "ownerRestriction": 1,
+        "ownerGlobal": 147671,
+        "flagsGlobal": 147673,
+        "statReturnBytecode": 1084829
+      },
+      {
+        "index": 11,
+        "label": "PN_BRTE",
+        "stat": "PROP_BOUGHT_BARTE",
+        "hash": 2199774669,
+        "ownerRestriction": 145,
+        "ownerGlobal": 147675,
+        "flagsGlobal": 147677,
+        "statReturnBytecode": 1084890
+      },
+      {
+        "index": 12,
+        "label": "PN_BRPI",
+        "stat": "PROP_BOUGHT_BARPI",
+        "hash": 2770740165,
+        "ownerRestriction": 145,
+        "ownerGlobal": 147679,
+        "flagsGlobal": 147681,
+        "statReturnBytecode": 1084951
+      },
+      {
+        "index": 13,
+        "label": "PN_BRHE",
+        "stat": "PROP_BOUGHT_BARHE",
+        "hash": 2362633487,
+        "ownerRestriction": 145,
+        "ownerGlobal": 147683,
+        "flagsGlobal": 147685,
+        "statReturnBytecode": 1085012
+      },
+      {
+        "index": 14,
+        "label": "PN_BRHO",
+        "stat": "PROP_BOUGHT_BARHO",
+        "hash": 3331317876,
+        "ownerRestriction": 145,
+        "ownerGlobal": 147687,
+        "flagsGlobal": 147689,
+        "statReturnBytecode": 1085073
+      },
+      {
+        "index": 15,
+        "label": "PN_STRP",
+        "stat": "PROP_BOUGHT_STRIP",
+        "hash": 218116163,
+        "ownerRestriction": 145,
+        "ownerGlobal": 147691,
+        "flagsGlobal": 147693,
+        "statReturnBytecode": 1085128
+      }
+    ],
+    "functions": [
+      {
+        "name": "__UPDATE_PROPERTY_PURCHASE",
+        "bytecode_start": 1117316,
+        "bytecode_end_exclusive": 1119863,
+        "instructions": 865,
+        "bytecode_sha256": "ed6b7b610f473c975a1ff823ab5a0011c2bdc9a881743e85273b1da05045ec7f"
+      },
+      {
+        "name": "__GET_STAT_FOR_PROPERTY",
+        "bytecode_start": 1084147,
+        "bytecode_end_exclusive": 1085161,
+        "instructions": 196,
+        "bytecode_sha256": "37193f4e4ea0d8a136fe42d4cddfe0ccd9a582ad7f2b4e0cfa4ccf53a3005e87"
+      },
+      {
+        "name": "__GET_CHARACTER_FOR_PROPERTY",
+        "bytecode_start": 1122720,
+        "bytecode_end_exclusive": 1122835,
+        "instructions": 15,
+        "bytecode_sha256": "22e060498cb446539871b67b76e4c521a514a877c6aa6efa74cf8386d40cee3f"
+      },
+      {
+        "name": "__GET_PROPERTY_NAME_STRING",
+        "bytecode_start": 1116760,
+        "bytecode_end_exclusive": 1117079,
+        "instructions": 71,
+        "bytecode_sha256": "8cbd22d1728271704f222dc895d6cfb5732b46fe445919cfde99250713ef88bc"
+      },
+      {
+        "name": "__UPDATE_PROPERTY_INCOME",
+        "bytecode_start": 1129460,
+        "bytecode_end_exclusive": 1129769,
+        "instructions": 105,
+        "bytecode_sha256": "a8af11180814c6f88d7207285a61ac992254af157d10b1ac435ce703c54df7e1"
+      },
+      {
+        "name": "__UPDATE_PROPERTY_AVAILABILITY",
+        "bytecode_start": 1130255,
+        "bytecode_end_exclusive": 1130432,
+        "instructions": 56,
+        "bytecode_sha256": "40183ffb8222c96d137897c32677f05cf6482e4c76a168b0245521de87595fa1"
+      },
+      {
+        "name": "__BLIP_PROPERTY",
+        "bytecode_start": 1132316,
+        "bytecode_end_exclusive": 1133012,
+        "instructions": 255,
+        "bytecode_sha256": "6d5b5a8ccf09ee201b65d34655b3140719c2a37325f006245d90add8aa39582f"
+      },
+      {
+        "name": "__UPDATE_PROPERTIES_SYSTEM",
+        "bytecode_start": 1023746,
+        "bytecode_end_exclusive": 1024300,
+        "instructions": 189,
+        "bytecode_sha256": "1457901989849c95fe3ebec4afac4c925323eb01b1fb8eb3fffba25dc50afa46"
+      },
+      {
+        "name": "__MAINTAIN_PROPERTIES_WIDGETS",
+        "bytecode_start": 1038837,
+        "bytecode_end_exclusive": 1039485,
+        "instructions": 215,
+        "bytecode_sha256": "23b3cf0d11213735ed6b536b3c80e444ba104fd8a7e0a5e77ce977ef5fc4e445"
+      },
+      {
+        "name": "__GET_CURRENT_PLAYER_PED_ENUM",
+        "bytecode_start": 5619,
+        "bytecode_end_exclusive": 5674,
+        "instructions": 7,
+        "bytecode_sha256": "2249da0a1946b33db217e67e47549d3726a39b6f94b46cc41ace1c85c3c1d0eb"
+      }
+    ],
+    "preconditions": [
+      "Exact pinned engine and script identity.",
+      "Global accessor validates group, page base, length, and slot bounds.",
+      "Business array length equals16.",
+      "Every owner is145 or0..2 before mutation.",
+      "Preserve existing valid owners; choose the required owner or a valid Story character for unrestricted unowned records.",
+      "Preserve other flags with OR3; do not write controller transient flags.",
+      "Undo retains previous slot values."
+    ],
+    "behavioral_verification": "Observe the normal controller set runtime mask0x20 after ownership writes. The trainer does not write this state. The controller selects owned blip sprite374."
+  },
+  "storage": {
+    "global_root": 122726,
+    "saved_flags_structure_offset": 32749,
+    "array_length_global": 155475,
+    "saved_flags_first_global": 155476,
+    "ownership_bit_index": 5,
+    "ownership_or_mask": 32,
+    "mappings": [
+      {
+        "vehicleGenIndex": 12,
+        "category": "hangar",
+        "ownerEnum": 0,
+        "savedFlagGlobal": 155488,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 44756
+      },
+      {
+        "vehicleGenIndex": 13,
+        "category": "hangar",
+        "ownerEnum": 1,
+        "savedFlagGlobal": 155489,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 44886
+      },
+      {
+        "vehicleGenIndex": 14,
+        "category": "hangar",
+        "ownerEnum": 2,
+        "savedFlagGlobal": 155490,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 45016
+      },
+      {
+        "vehicleGenIndex": 15,
+        "category": "marina",
+        "ownerEnum": 0,
+        "savedFlagGlobal": 155491,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 45146
+      },
+      {
+        "vehicleGenIndex": 16,
+        "category": "marina",
+        "ownerEnum": 1,
+        "savedFlagGlobal": 155492,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 45286
+      },
+      {
+        "vehicleGenIndex": 17,
+        "category": "marina",
+        "ownerEnum": 2,
+        "savedFlagGlobal": 155493,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 45426
+      },
+      {
+        "vehicleGenIndex": 18,
+        "category": "helipad",
+        "ownerEnum": 0,
+        "savedFlagGlobal": 155494,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 45557
+      },
+      {
+        "vehicleGenIndex": 19,
+        "category": "helipad",
+        "ownerEnum": 1,
+        "savedFlagGlobal": 155495,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 45720
+      },
+      {
+        "vehicleGenIndex": 20,
+        "category": "helipad",
+        "ownerEnum": 2,
+        "savedFlagGlobal": 155496,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 45884
+      },
+      {
+        "vehicleGenIndex": 21,
+        "category": "garage",
+        "ownerEnum": 0,
+        "savedFlagGlobal": 155497,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 46030
+      },
+      {
+        "vehicleGenIndex": 22,
+        "category": "garage",
+        "ownerEnum": 1,
+        "savedFlagGlobal": 155498,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 46186
+      },
+      {
+        "vehicleGenIndex": 23,
+        "category": "garage",
+        "ownerEnum": 2,
+        "savedFlagGlobal": 155499,
+        "ownershipBit": 5,
+        "ownerDefinitionBytecode": 46342
+      }
+    ],
+    "functions": [
+      {
+        "name": "__GET_PURCHASABLE_GARAGE_DATA",
+        "bytecode_start": 206850,
+        "bytecode_end_exclusive": 212992,
+        "instructions": 2247,
+        "bytecode_sha256": "d67d0ecb0cff98f43c1e062408ff89f33081e6bb09d0aa11400b3cd29c7fda5c"
+      },
+      {
+        "name": "__GET_VEHICLE_GEN_DATA",
+        "bytecode_start": 43294,
+        "bytecode_end_exclusive": 49885,
+        "instructions": 2528,
+        "bytecode_sha256": "6043b77d85f8121835820c0b85dc68a355cd2c8b67e5461265775ccce005efbc"
+      },
+      {
+        "name": "__PROCESS_GARAGE_PURCHASE",
+        "bytecode_start": 213055,
+        "bytecode_end_exclusive": 218104,
+        "instructions": 2059,
+        "bytecode_sha256": "27ac3a5c08530b5aa01064ca229263ea33345dcb34139f8c2a204b80fa1a9de0"
+      },
+      {
+        "name": "__SET_VEHICLE_GEN_SAVED_FLAG_STATE",
+        "bytecode_start": 225899,
+        "bytecode_end_exclusive": 225993,
+        "instructions": 21,
+        "bytecode_sha256": "172496839446ae6d91bea2e522aef621d916a1af5f6e1efd33f16b630c3d6b7b"
+      },
+      {
+        "name": "__GET_VEHICLE_GEN_SAVED_FLAG_STATE",
+        "bytecode_start": 50617,
+        "bytecode_end_exclusive": 50684,
+        "instructions": 13,
+        "bytecode_sha256": "deceda6349816dba8e9ed8dacb5873740c6e8e1f3feb776301ea3e11e24bf89f"
+      },
+      {
+        "name": "__PROCESS_BLIP",
+        "bytecode_start": 278093,
+        "bytecode_end_exclusive": 278981,
+        "instructions": 410,
+        "bytecode_sha256": "28a0f74aaf72e487a888cfa79dbf06150c2a5ec9dad56fa49c1d5d1eca614886"
+      },
+      {
+        "name": "__PROCESS_FOR_SALE_SIGN",
+        "bytecode_start": 276972,
+        "bytecode_end_exclusive": 277597,
+        "instructions": 219,
+        "bytecode_sha256": "42ac6bc2c0a52b24e8341e46c7bdad1ec7e9e8f63e9032d650f90e21fedc8c35"
+      },
+      {
+        "name": "__GET_FREE_VEHICLE_GEN_SLOT_IN_GARAGE",
+        "bytecode_start": 202124,
+        "bytecode_end_exclusive": 202420,
+        "instructions": 97,
+        "bytecode_sha256": "519f3efcb44656937898d5b10e294e74bc96d185b82ef63e22f15a85f1eef4dc"
+      }
+    ],
+    "preconditions": [
+      "Exact pinned engine and script identity.",
+      "Saved flags array runtime count exceeds23, and accessor bounds are valid.",
+      "Preserve other bits with OR32.",
+      "Leave availability bit0 unchanged.",
+      "Undo retains previous values."
+    ],
+    "capacity_note": "Slots26..34 are subordinate car capacity slots selected by the free-slot function. The ownership grant changes only base slots21..23."
+  },
+  "limits": [
+    "Static evidence proves controlling owner fields and the storage ownership bit. Runtime behavior requires separate verification.",
+    "Story mission completion, safehouse progression, and mission-gated availability are unchanged.",
+    "Business15 is the strip club purchase record. The availability function excludes15; strip club progression involves other scripts.",
+    "The grant does not execute bank debits, purchase cutscenes, purchase code IDs, or social notifications.",
+    "The management event time at record+1 is left unchanged. The purchase path schedules it using random integer hour bounds12 and15, plus random minutes."
+  ]
+}

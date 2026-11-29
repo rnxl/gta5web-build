@@ -12,8 +12,10 @@ The standalone launcher now loads automatically into Story Mode on first use
 and remembers the last selected mode. Story Mode and Sandbox are available in
 the top menu. Click the game once to capture the mouse; Escape releases it.
 The donation prompt is removed from the generated game page.
-**Mod menu** (Insert) provides native single-player cheat commands and
-performance presets. **Skip intro · Free Roam** bypasses missions by loading
+**Mod menu** (Insert) now provides direct engine mods: $2 billion wallets and
+money lock, model-based vehicle spawning, character/animal morphs, a pigeon
+gun and Story business/storage ownership. Performance profiles use bounded caches with idle reclamation and live
+memory counters. **Skip intro · Free Roam** bypasses missions by loading
 Sandbox. See [MODS.md](MODS.md) for compatibility, verification limits and the
 runtime refresh command.
 The instructions below describe the earlier live-proxy and archival launcher.

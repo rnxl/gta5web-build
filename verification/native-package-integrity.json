@@ -1,0 +1,19 @@
+{
+  "inventory": {
+    "build": "d045dd0637",
+    "files": 5954,
+    "sha256_checked": false,
+    "missing": [],
+    "changed": [],
+    "unrecorded": [],
+    "wasm_signature": true,
+    "native_adapter": {
+      "valid": true,
+      "sha256_checked": false,
+      "module_file": "game-8db25cc38a8821d19034fb9970b33ad999af94705ae770deb849ff7a3ac1bd96.wasm"
+    },
+    "ready": true,
+    "browser_gameplay": "Separate browser verification required."
+  },
+  "native_sha256_verified": "8db25cc38a8821d19034fb9970b33ad999af94705ae770deb849ff7a3ac1bd96"
+}

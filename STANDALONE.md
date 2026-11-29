@@ -5,8 +5,10 @@ its build identifier and manifest, and downloads the engine and assets to
 `standalone/`. Runtime requests are served from this local/static package.
 There is no Python proxy and no dependency on the upstream site during play.
 
-The engine is already WebAssembly. It is preserved byte for byte, with a
-SHA-256 inventory. JavaScript remains necessary to connect WebAssembly to
+The engine is already WebAssembly. Its original download is preserved byte for
+byte with a SHA-256 inventory. Preparation also generates a separate, pinned
+WASM adapter for typed native mod calls, plus a binding/hash report. JavaScript
+remains necessary to connect WebAssembly to
 browser workers, WebGPU, audio, input and storage. The result is a standalone
 WASM browser application, not a JavaScript-free or single-file executable.
 
@@ -64,8 +66,10 @@ embedded preview rejects capture. Native PC key codes, mouse-button ordering,
 relative mouse movement and wheel input go to the engine. Held controls are
 cleared on focus loss. The upstream XMR donation prompt is removed.
 
-**Mod menu**, or **Insert**, opens Browser Trainer with single-player cheat
-commands and Balanced / Smooth / Quality profiles. The renderer briefly holds
+**Mod menu**, or **Insert**, opens Browser Trainer with direct money, vehicle,
+morph and pigeon-gun mods, classic cheats and Balanced / Smooth / Quality
+profiles. Idle file reads expire and fully free GPU arenas are reclaimed after
+submission. The renderer briefly holds
 incomplete shader frames and the batch adapter reads local ranges in parallel.
 **Skip intro · Free Roam** loads the city without missions. Story continuation
 after Prologue and a full YimMenu port remain unresolved; details are in
@@ -105,8 +109,9 @@ computer has no internet connection.
 - Foreign-origin fetch requests are rejected. The adapter's local diagnostic
   endpoint is `/standalone-status.json`.
 - The launcher defaults to Balanced with low graphics, a fixed render buffer,
-  up to four engine cores and no duplicate persistent asset cache. Smaller-memory
-  devices keep two cores and a 512 MB resource budget. Save data uses IndexedDB
+  two engine cores and no duplicate persistent asset cache. Smaller-memory
+  devices keep two cores and a 384 MiB resource budget. Balanced uses 512 MiB
+  resources and a 128 MiB file cache. Save data uses IndexedDB
   userdata implementation.
 
 Multiplayer requires a separate network service and is disabled in this

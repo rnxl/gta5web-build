@@ -26,7 +26,7 @@ const server=http.createServer(async(req,res)=>{
     headers['Content-Length']=String(Math.max(0,end-start+1));
     // Versioned source engine assets can reuse the browser's compiled-code cache.
     // Adapted runtime scripts and UI remain revalidated after local updates.
-    if(/^\/b\/[a-zA-Z0-9]+\//.test(url.pathname))headers['Cache-Control']='public, max-age=31536000, immutable';
+    if(/^\/b\/[a-zA-Z0-9]+\//.test(url.pathname)||/^\/runtime\/game-[0-9a-f]{64}\.wasm$/.test(url.pathname))headers['Cache-Control']='public, max-age=31536000, immutable';
     else if(url.pathname==='/'||/\.(?:html|js|css)$/.test(url.pathname))headers['Cache-Control']='no-cache';
     if(url.pathname.endsWith('standalone-sw.js')||url.pathname.endsWith('package-state.json'))headers['Cache-Control']='no-store';
     res.writeHead(status,headers);

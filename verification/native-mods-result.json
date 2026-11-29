@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-29",
+  "engine_build": "d045dd0637",
+  "source_sha256": "c6445914eec76d7c63fe3893ce8e319a9af623a52cb0862cb30989274d4b26c9",
+  "adapted_sha256": "8db25cc38a8821d19034fb9970b33ad999af94705ae770deb849ff7a3ac1bd96",
+  "evidence_rung": "exercised for the selected browser actions below; verification limits are explicit",
+  "automated_checks": {
+    "node_passed": 84,
+    "python_passed": 55,
+    "wabt_validation": "passed",
+    "source_inventory": "5954 files: size checks passed; original assets were not all rehashed again this turn",
+    "generated_wasm_sha256": "verified independently"
+  },
+  "features": {
+    "money": {"evidence": "native stat writes and readback", "wallets": [2000000000, 2000000000, 2000000000], "refill_enabled_acknowledged": true},
+    "vehicles": {"evidence": "Adder created, entered and driven for 20 seconds", "catalog_definitions": 298, "concurrent_trainer_limit": 12},
+    "vehicle_cleanup": {"evidence": "final two-core build created an Adder; cleanup removed it and left the player standing in the same location", "screenshots": ["final-vehicle-before-cleanup.jpg", "final-vehicle-after-cleanup.jpg"]},
+    "morphs": {"evidence": "cat rendered; original character restoration succeeded", "catalog_ambient_references": 338, "animal_references": 29, "runtime_model_validation_required": true},
+    "pigeon_gun": {"evidence": "native weapon test shot caused a real pigeon entity to be created", "maximum_birds": 12, "maximum_lifetime_seconds": 8, "normal_bullets_also_fire": true},
+    "properties": {
+      "business_ownership_before_after": [0, 16],
+      "storage_ownership_before_after": [0, 12],
+      "purchase_stats_before_after": [0, 16],
+      "independent_controller_owned_blips": "15/15 applicable businesses; trainer never wrote the transient blip flags",
+      "undo": "restored original ownership, storage and stat values",
+      "evidence": ["property-before.json", "property-granted.json", "property-undone.json", "property-evidence.json"]
+    }
+  },
+  "final_runtime": {
+    "default_engine_cores": 2,
+    "resource_budget_mib": 512,
+    "file_cache_budget_mib": 128,
+    "file_cache_idle_expiry_seconds": 30,
+    "empty_gpu_arena_retirement_minimum_seconds": 5,
+    "linear_memory_mib": 3072,
+    "allocator_arena_mib": 2366,
+    "allocator_in_use_mib": 2360,
+    "file_cache_observed_mib": 59,
+    "gpu_arenas_observed_mib": 48,
+    "instantaneous_fps_sample": 58,
+    "fps_is_a_benchmark": false,
+    "telemetry_and_cache_control_scoped_per_page": true,
+    "four_core_startup": "one final reload stalled at an audio-startup Create Lock mutex; both two-core launches passed that stage and the final default reached the world"
+  },
+  "limits": [
+    "The malloc-arena MB diagnostic alone is informational, not proof of a browser memory cap.",
+    "WASM linear memory does not shrink during play. Cache and entity reclamation releases only safe references/objects.",
+    "No qualifying GPU empty-arena retirement was observed in these browser samples; controlled tests cover that policy.",
+    "Physical pointer lock and mouse firing in the embedded test browser remain unverified; the gun was exercised using a native test-shot action.",
+    "Property income cycles, individual storage/dropoff behavior and save/reload persistence were not tested.",
+    "Residential safehouses and mission availability remain tied to Story progression.",
+    "Free Roam bypasses missions but does not mark Prologue completed in a Story save.",
+    "The original moving/driving black flash was not reproduced under controlled capture; long-session elimination of all stalls is not established."
+  ]
+}

@@ -18,3 +18,4 @@
 #trainer-tabs{display:flex;flex-wrap:wrap;gap:5px;padding:12px}#trainer-tabs button{padding:6px 9px}#trainer-tabs button[aria-pressed=true]{background:#315483;border-color:#80b6ff}
 #trainer-content{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 12px 12px}#trainer-content p{grid-column:1/-1;margin:5px 0;color:#bac7da}
 #trainer-status{padding:12px;margin:0;border-top:1px solid #ffffff18;color:#c4d2e5}#trainer-panel footer{font-size:12px;color:#8fa0b8;padding:0 12px 12px}
+#trainer-panel input{font:inherit;background:#090e16;color:white;border:1px solid #485365;padding:9px;min-width:0}#trainer-content .model-results{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:300px;overflow:auto}#native-state{font:11px/1.5 system-ui;color:#8fa0b8;padding:0 12px}

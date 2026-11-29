@@ -10,6 +10,7 @@ before(async()=>{
   fs.writeFileSync(path.join(dir,'game-shell.css'),'body{color:white}');
   fs.mkdirSync(path.join(dir,'b'));fs.mkdirSync(path.join(dir,'b','test'));
   fs.writeFileSync(path.join(dir,'b','test','engine.js'),'const pinned=true;');
+  fs.mkdirSync(path.join(dir,'runtime'));fs.writeFileSync(path.join(dir,'runtime','game-'+'a'.repeat(64)+'.wasm'),Buffer.from([0,97,115,109,1,0,0,0]));
   child=spawn(process.execPath,[path.join(dir,'static-server.cjs'),'0'],{windowsHide:true,stdio:['ignore','pipe','pipe']});
   origin=await new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(Error('Server did not start')),5000);
@@ -19,7 +20,7 @@ before(async()=>{
 });
 after(async()=>{
   if(child){const done=new Promise(resolve=>child.once('exit',resolve));child.kill();await done;}
-  if(dir){for(const name of ['static-server.cjs','index.html','engine.wasm','game-shell.css','b/test/engine.js'])fs.unlinkSync(path.join(dir,name));fs.rmdirSync(path.join(dir,'b','test'));fs.rmdirSync(path.join(dir,'b'));fs.rmdirSync(dir)}
+  if(dir){for(const name of ['static-server.cjs','index.html','engine.wasm','game-shell.css','b/test/engine.js','runtime/game-'+'a'.repeat(64)+'.wasm'])fs.unlinkSync(path.join(dir,name));fs.rmdirSync(path.join(dir,'runtime'));fs.rmdirSync(path.join(dir,'b','test'));fs.rmdirSync(path.join(dir,'b'));fs.rmdirSync(dir)}
 });
 test('static host returns entry point and isolation headers',async()=>{
   const r=await fetch(origin+'/');assert.equal(r.status,200);assert.equal(await r.text(),'static fixture');
@@ -48,5 +49,6 @@ test('encoded Windows traversal cannot escape the static root',async()=>{
 });
 test('pinned engine assets are cacheable while the edited UI revalidates',async()=>{
   const asset=await fetch(origin+'/b/test/engine.js');assert.match(asset.headers.get('Cache-Control'),/immutable/);
+  const adapted=await fetch(origin+'/runtime/game-'+'a'.repeat(64)+'.wasm');assert.match(adapted.headers.get('Cache-Control'),/immutable/);assert.equal(adapted.headers.get('Content-Type'),'application/wasm');
   const page=await fetch(origin+'/');assert.equal(page.headers.get('Cache-Control'),'no-cache');
 });

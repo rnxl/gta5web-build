@@ -30,7 +30,13 @@ class DownloadTests(unittest.TestCase):
         original = [(source / name).read_bytes() for name in names]
         patched = adapt_workers(*[text.decode() for text in original])
         self.assertIn('standalonePresentation.accept(pendingSkips, pipelinesPending', patched['wgpu_worker.js'])
-        self.assertIn("new Worker('/runtime/io_worker.js')", patched['loader.js'])
+        self.assertIn("new Worker('/runtime/io_worker.js?iomb='", patched['loader.js'])
+        self.assertIn('memoryPolicy.prune()', patched['io_worker.js'])
+        self.assertIn('retireEmptyArenas()', patched['wgpu_worker.js'])
+        self.assertIn("gq.set('session', m.session", patched['loader.js'])
+        self.assertIn("encodeURIComponent(m.session", patched['loader.js'])
+        self.assertIn("new BroadcastChannel('game-memory-'", patched['io_worker.js'])
+        self.assertIn("memoryChannel.postMessage({fps:", patched['wgpu_worker.js'])
         self.assertEqual(original, [(source / name).read_bytes() for name in names])
 
     def test_direct_wasm_is_hashed_and_preserved(self):

@@ -1,8 +1,9 @@
 /* Browser-side I/O adapter. The static host only serves files; it has no game API. */
 'use strict';
+if(typeof importScripts==='function')importScripts('/io-resilience.js');
 const MAX_BATCH = 64 * 1024 * 1024;
 let manifestPromise;
-const stats={requests:0,batches:0,blockedForeignRequests:0};
+const stats={requests:0,batches:0,blockedForeignRequests:0,rangeRetries:0,rangeErrors:0};
 function isolated(response) {
   const headers = new Headers(response.headers);
   headers.set('Cross-Origin-Opener-Policy', 'same-origin');
@@ -33,11 +34,9 @@ async function readRange(name,start,end,m){
     const k=part ? Math.floor(at/part) : -1, shift=k<0?0:k*part;
     const last=part?Math.min(end,shift+part-1):end;
     const path='/data/'+name.split('/').map(encodeURIComponent).join('/')+(k<0?'':'.part'+k);
-    const response=await fetch(path,{headers:{Range:`bytes=${at-shift}-${last-shift}`}});
-    if(!response.ok) throw new Error(`Local file unavailable: ${path} (HTTP ${response.status})`);
-    if(response.status!==206) throw new Error('The static host must support HTTP byte ranges: '+path);
-    const bytes=new Uint8Array(await response.arrayBuffer());
-    if(bytes.length!==last-at+1) throw new Error('Short local range response: '+path);
+    let bytes;
+    try{bytes=await StandaloneIO.exactRange(path,at-shift,last-shift,{expectedSize:part?Math.min(part,size-shift):size,fetcher:fetch,onRetry:()=>stats.rangeRetries++})}
+    catch(error){stats.rangeErrors++;throw new Error('Local file unavailable: '+path+' ('+error.message+')')}
     output.set(bytes,at-start); at=last+1;
   }
   return output;

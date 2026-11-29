@@ -21,16 +21,14 @@
     for(const key of ['low','res','fps','rscmb','iomb','cores','fixed','scale'])q.delete(key);
     q.set('profile',Object.hasOwn(profiles,name)?name:'balanced');return q;
   }
-  // Never replace the visible image with a frame that skipped a shader draw.
-  // This tests completeness, not brightness: deliberate mission fades survive.
+  // Compatibility for the earlier adapter. The generated current worker uses
+  // game-presentation.js and validates the complete candidate and GPU health.
+  // Time passing or an empty compilation queue never proves completeness.
   function presentationGuard(){
-    let previous=0,held=0,blockedAt=null;
-    return {accept(skips,pending=1,now=performance.now()){
+    let previous=0,held=0;
+    return {accept(skips){
       const complete=skips===previous;previous=skips;
-      if(complete||pending===0){blockedAt=null;return true}
-      if(blockedAt===null)blockedAt=now;
-      // A failed pipeline must never freeze all rendering indefinitely.
-      if(now-blockedAt>=750)return true;
+      if(complete)return true;
       held++;return false;
     },get held(){return held}};
   }

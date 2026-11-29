@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "evidence": "exercised: native Dawn GPU textures; browser canvas and GTA driving are separate checks",
+  "inputs": {
+    "static-runtime/game-presentation.js": "98db5598a2b4e3ccfe1f57bc8eec3792c9c05e070756969ba1688354f95fb8b6",
+    "static-runtime/gpu-health.js": "f58401ba281421d56e309bbf642a265e07ace1f16c6c1a93bdb96dc3e41ab2d7",
+    "standalone/runtime/wgpu_worker.js": "87384bdb8dc41d74eaa8648d95d5844a07904525dbfd2a4b4b1ecd1ec25ffc69"
+  },
+  "runtime": "webgpu@0.6.2",
+  "backend": "d3d12",
+  "adapter": {
+    "vendor": "intel",
+    "architecture": "gen-12lp",
+    "device": "intel-r-iris-r-xe-graphics",
+    "description": "D3D12 driver version 32.0.101.7085"
+  },
+  "checks": [
+    "Asymmetric image preserves orientation and all four color channels",
+    "First valid frame publishes",
+    "100 valid frames retain fixed surface configuration",
+    "Withheld candidate retains last published pixels",
+    "Missing render target retains last published pixels",
+    "Intentional complete black frame is accepted",
+    "Normal frame recovers after missing target",
+    "Actual scoped GPU validation error retains published pixels",
+    "Rendering recovers after actual GPU validation error",
+    "A complete resized candidate publishes",
+    "History memory is bounded to two frame textures",
+    "Actual GPU device destruction prevents further frame publication"
+  ],
+  "bufferVerification": {
+    "uploads": 96,
+    "copies": 87,
+    "checks": [
+      "Generated partial uploads preserve adjacent GPU bytes",
+      "Generated unaligned and overlapping copies preserve GPU bytes",
+      "Copies larger than 1 MiB keep correct chunk ordering"
+    ]
+  },
+  "configurations": 3,
+  "finalPresentation": {
+    "held": 4,
+    "published": 106,
+    "reason": "device-unavailable",
+    "blockedMs": 0.09329999999999927,
+    "stalled": false,
+    "unclassifiedSkippedDraws": 0,
+    "historyBytes": 1024,
+    "hasHistory": true,
+    "width": 16,
+    "height": 12
+  },
+  "faults": [
+    {
+      "kind": "validation",
+      "message": "BufferOffset (1) is not a multiple of 4.\n - While calling [Queue].WriteBuffer([Buffer (unlabeled)], (1 bytes), data, (4 bytes))\n"
+    },
+    {
+      "kind": "frame-recovered",
+      "message": "Graphics rendering resumed."
+    },
+    {
+      "kind": "device-lost",
+      "message": "device was destroyed"
+    }
+  ],
+  "unexpectedErrors": []
+}

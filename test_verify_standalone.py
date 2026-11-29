@@ -58,7 +58,8 @@ class IntegrityTests(unittest.TestCase):
         for name in ['loader.js','game.js','wgpu_worker.js','io_worker.js']:
             (runtime/name).write_text('/runtime/'+filename)
         for name in ['native-worker.js','native-client.js','game-memory.js','memory-monitor.js','script-globals.js','story-properties.js','models.json',
-                     'game-controls.js','game-performance.js','game-shell.js','game-shell.css','game-menu.js']:
+                     'game-controls.js','game-performance.js','game-shell.js','game-shell.css','game-menu.js',
+                     'game-presentation.js','gpu-health.js','io-resilience.js','canvas-lifecycle.js']:
             (self.root/name).write_text('fixture')
         return runtime/filename
 

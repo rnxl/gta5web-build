@@ -11,6 +11,11 @@ import time
 from runtime_adapters import memory_workers, native_workers
 from wasm_native_bridge import build_native_module
 from model_catalog import build_catalog
+from gpu_health_adapter import adapt_gpu_health
+from presentation_adapter import adapt_presentation
+from io_resilience_adapter import adapt_io
+from canvas_lifecycle_adapter import adapt_loader, adapt_page
+from session_adapter import scope_engine_channels, scope_page_channels, scope_worker_channels
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -220,12 +225,20 @@ def install_runtime(output, build):
     report['module_file'] = module_name
     binding_report.write_text(json.dumps(report, indent=2), encoding='utf-8')
     workers['loader.js'], workers['game.js'] = native_workers(workers['loader.js'], (original / 'game.js').read_text(encoding='utf-8'), '/runtime/' + module_name)
+    # Each adapter verifies its pinned source markers. Presentation runs last so
+    # its frame transaction also covers the GPU health/resource safety changes.
+    workers['wgpu_worker.js'] = adapt_presentation(adapt_gpu_health(workers['wgpu_worker.js']))
+    workers['io_worker.js'] = adapt_io(workers['io_worker.js'])
+    workers['loader.js'] = adapt_loader(workers['loader.js'])
+    workers['loader.js'], workers['game.js'] = scope_engine_channels(workers['loader.js'], workers['game.js'])
+    for name in ['wgpu_worker.js', 'io_worker.js']:
+        workers[name] = scope_worker_channels(workers[name])
     for name, text in workers.items():
         (output / 'runtime' / name).write_text(text, encoding='utf-8')
     for source in (BASE / 'static-runtime').iterdir():
         if source.is_file():
             shutil.copyfile(source, output / source.name)
-    (output / 'play.html').write_text(build_page((output / 'source-page.html').read_text(encoding='utf-8')), encoding='utf-8')
+    (output / 'play.html').write_text(scope_page_channels(adapt_page(build_page((output / 'source-page.html').read_text(encoding='utf-8')))), encoding='utf-8')
     (output / 'models.json').write_text(json.dumps(build_catalog(output / 'data'), separators=(',', ':')), encoding='utf-8')
 
 

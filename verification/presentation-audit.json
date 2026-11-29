@@ -1,0 +1,91 @@
+{
+  "scope": "Pinned WebGPU worker presentation, asynchronous shader preparation, and final-frame retention",
+  "source": "standalone/b/d045dd0637/wgpu_worker.js",
+  "integration": "Apply presentation_adapter.adapt_presentation after runtime_adapters and gpu_health_adapter. Ship static-runtime/game-presentation.js with the generated runtime.",
+  "evidence": "exercised: Node unit fault injection and complete pinned worker loaded in a classic-worker VM; native Dawn verification is recorded separately in gpu-frame-retention.json",
+  "verifiedCommand": "node --test test_game_presentation.cjs test_presentation_worker.cjs",
+  "verifiedResults": {"tests": 19, "passed": 19, "failed": 0, "skipped": 0},
+  "findings": [
+    {
+      "cause": "The previous presentation guard expired into accepting incomplete frames after a short hold or when no shader remained pending, including failed pipelines.",
+      "fix": "A candidate never becomes valid because time elapsed. Hold the previous validated frame, report a stall after two seconds, and require a complete later candidate.",
+      "implementation": "static-runtime/game-presentation.js:8",
+      "verification": "Incomplete candidates remain rejected across repeated frames over ten seconds."
+    },
+    {
+      "cause": "A draw waiting for an asynchronous render pipeline incremented skippedDraws and returned, acknowledging its command before its render target was complete.",
+      "sourceLine": 2043,
+      "fix": "Wait for that exact cached pipeline before executing and acknowledging the draw; successful cached draws remain synchronous.",
+      "implementation": "presentation_adapter.py:33",
+      "verification": "Complete adapted worker dispatcher retains its shared-ring tail while the pipeline is pending, then executes exactly one draw with zero pending skips."
+    },
+    {
+      "cause": "Synchronous createRenderPipelineAsync exceptions left pending counters unsettled; cached failed pipelines silently skipped future draws.",
+      "sourceLine": 1509,
+      "fix": "Settle completion promises and counters for synchronous throws and rejected promises; mark every active failed render pipeline invalid.",
+      "implementation": "presentation_adapter.py:66",
+      "verification": "Complete worker tests cover both synchronous throw and asynchronous rejection without hanging or drawing incomplete data."
+    },
+    {
+      "cause": "Rendering directly into the current canvas texture allowed validation failure or missing source to expose a cleared or incomplete frame.",
+      "sourceLine": 3037,
+      "fix": "Render into a private candidate texture, capture scene validation and OOM errors, and publish only after validation completes; maintain two bounded history textures.",
+      "implementation": "static-runtime/game-presentation.js:92",
+      "verification": "Bad candidate validation, absent backbuffer, injected rejected frames, and GPU OOM retain the preceding complete image."
+    },
+    {
+      "cause": "Canvas resize and configure clear its backing image; a failed final canvas pass could leave it black despite valid history.",
+      "sourceLine": 3042,
+      "fix": "Preflight deterministic publication resources before touching the surface, wait for candidate work before resize, configure only when dimensions change, and replay validated history after recoverable publication errors or external dimension resets.",
+      "implementation": "static-runtime/game-presentation.js:73",
+      "verification": "A failed canvas publication replays prior pixels; external canvas resize while rejecting the next frame restores valid history."
+    },
+    {
+      "cause": "A graphics health fault arriving during the asynchronous final canvas-validation wait could be cleared by a premature recovery notification.",
+      "fix": "Recheck fatal and frame-invalid health after awaiting final publication validation; announce recovery only after a newly validated candidate commits.",
+      "implementation": "static-runtime/game-presentation.js:85",
+      "verification": "A fault delivered by the final scope thenable prevents candidate promotion and recovery and repaints the old history."
+    },
+    {
+      "cause": "Shader fetch retries bounded attempts but not header/body stalls; a server could indefinitely stall the command consumer after returning headers.",
+      "sourceLine": 347,
+      "fix": "Bound each full fetch and body read with an abort plus independent deadline. Retry transient body failures, cancel failed responses, and bound both shader text and pack arrayBuffer reads.",
+      "implementation": "static-runtime/game-presentation.js:117",
+      "verification": "Tests cover transient HTTP retry, permanent 404, abort-aware stalls, fetchers ignoring abort, stalled text response retry, and stalled binary-pack body cancellation."
+    },
+    {
+      "cause": "A failed index fetch permanently cached an empty index; failed source fetches could permanently cache null text and a resolved fetch promise.",
+      "sourceLine": 399,
+      "fix": "Publish the index only after successful parsing, clear rejected index/source promises, cache only nonempty source text, and fall back from invalid packs to individual files.",
+      "implementation": "presentation_adapter.py:97",
+      "verification": "Pinned-source adapter anchors, generated-worker syntax checks, and timed fetch fault-injection tests."
+    },
+    {
+      "cause": "A cached null shader program and missing required render/compute bindings could silently omit active GPU work while pendingSkips remained zero.",
+      "sourceLine": 481,
+      "fix": "Mark active shader/pipeline/bind-group failures invalid on every usage. Unsupported prefetch alone produces an informational diagnostic so unused stages do not hold a valid frame or disable input through the page fault panel.",
+      "implementation": "presentation_adapter.py:76",
+      "verification": "Complete worker VM repeats cached-null use across three frames and confirms each invalidates. Unused unsupported compute prefetch remains nonfatal; active use reports an explicit fatal fault."
+    },
+    {
+      "cause": "The original loading cover could disappear after sixty seconds even while complete-frame publication was failing; FPS counted attempted presentations.",
+      "sourceLine": 3141,
+      "fix": "Require a validated published frame and no current presentation rejection before dismissing the loading cover; count successful publication for displayed FPS.",
+      "implementation": "presentation_adapter.py:63",
+      "verification": "Complete adapted present path holds previous image and does not send world:true when an invalid frame follows the sixty-second timeout."
+    }
+  ],
+  "intentionalBehavior": [
+    "No brightness heuristic: intentional complete black fades and ordinary dark scenes still publish.",
+    "Unknown generic skipped draws are counted as unclassified; strictSkippedDraws defaults false until a real gameplay baseline identifies benign no-op paths.",
+    "Fatal asset/GPU state is sticky through the shared health service and prevents subsequent candidate publication; no automatic reload masks an unrecoverable failure.",
+    "History uses at most two RGBA/BGRA frame textures within a 32 MiB budget; an oversized candidate is rejected before canvas resize or new allocation."
+  ],
+  "remainingLimits": [
+    "No universal guarantee over every engine/gameplay path is established. Real browser canvas, navigation, and driving still require on-device gameplay testing.",
+    "Actual GPU device loss invalidates GPU history textures; browser retention of an already-presented image is optional. The page reports the loss and provides explicit recovery; no CPU image snapshot fallback is implemented.",
+    "Two pinned tiled_lightingMS compute translations are absent: 0930ebb7e92e9acc (DepthDownsampleCS_A), 14244e342d38c1bc (DepthDownsampleCS_B). Their conversion failed because workgroupBarrier is in nonuniform control flow. Active use is explicitly reported and prevented from publishing; no unverified shader replacement was invented.",
+    "Generic skipped draws and count clamping remain instrumented rather than blanket-fatal because some D3D no-op/unbound paths may be intentional. A driving baseline is required to classify those remaining paths.",
+    "Shader conversion correctness, game-internal temporal render history, and intentional game fades cannot be proven from presentation completion alone."
+  ]
+}

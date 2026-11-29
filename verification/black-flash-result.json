@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-29",
+  "build": "d045dd0637",
+  "evidence_rung": "exercised: automated generated-worker tests and native Dawn GPU; browser driving remains unverified",
+  "regressions": {
+    "node": {
+      "tests": 137,
+      "pass": 137,
+      "fail": 0,
+      "skipped": 0
+    },
+    "python": {
+      "tests": 60,
+      "passed": 60,
+      "failed": 0
+    },
+    "total": 197,
+    "note": "One malformed-request localhost fixture encountered WinError 10053 on an intermediate run; its isolated retry and final full suite passed."
+  },
+  "package_verification": {
+    "full_sha256_check_exit_code": 0,
+    "files": 5954,
+    "missing": 0,
+    "changed": 0,
+    "unrecorded": 0,
+    "wasm_signature": true,
+    "native_adapter_valid": true,
+    "source_wasm_sha256": "c6445914eec76d7c63fe3893ce8e319a9af623a52cb0862cb30989274d4b26c9",
+    "adapted_wasm_sha256": "8db25cc38a8821d19034fb9970b33ad999af94705ae770deb849ff7a3ac1bd96",
+    "checks": "Full source SHA-256 verification, followed by final size/presence check and a test proving prepared workers/helpers match their current generators."
+  },
+  "wasm_validation": {
+    "tool": "WABT 1.0.42",
+    "command": "wasm-validate --enable-all",
+    "exit_code": 0
+  },
+  "runtime_script_syntax": {
+    "files": 20,
+    "exit_code": 0
+  },
+  "native_gpu": {
+    "report": "gpu-frame-retention.json",
+    "passed": true,
+    "backend": "d3d12",
+    "adapter": {
+      "vendor": "intel",
+      "architecture": "gen-12lp",
+      "device": "intel-r-iris-r-xe-graphics",
+      "description": "D3D12 driver version 32.0.101.7085"
+    },
+    "frame_checks": 12,
+    "buffer_uploads": 96,
+    "buffer_copies": 87,
+    "unexpected_errors": [],
+    "inputs": {
+      "static-runtime/game-presentation.js": "98db5598a2b4e3ccfe1f57bc8eec3792c9c05e070756969ba1688354f95fb8b6",
+      "static-runtime/gpu-health.js": "f58401ba281421d56e309bbf642a265e07ace1f16c6c1a93bdb96dc3e41ab2d7",
+      "standalone/runtime/wgpu_worker.js": "87384bdb8dc41d74eaa8648d95d5844a07904525dbfd2a4b4b1ecd1ec25ffc69"
+    }
+  },
+  "browser_gameplay": {
+    "verified_this_change": false,
+    "original_driving_flash_reproduced": false,
+    "reason": "Computer Use stopped because the current Windows browser URL could not be verified. No alternate browser automation was used."
+  },
+  "unresolved": [
+    "Two missing upstream tiled_lightingMS compute translations become explicit faults on active use; their conversion is not repaired.",
+    "Native game/driver/OS causes and generic skipped rendering paths need a controlled browser driving baseline.",
+    "A lost GPU device requires explicit reload; retained GPU history is not guaranteed after device loss."
+  ],
+  "all_possible_causes_eliminated": false
+}

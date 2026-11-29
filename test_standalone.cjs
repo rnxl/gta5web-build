@@ -14,10 +14,10 @@ function environment({sizes=[['file.bin',8]],parts={},rangeSupport=true,onRange}
     if(!file)return new Response('',{status:404});
     const match=/bytes=(\d+)-(\d+)/.exec(options.headers?.Range||'');
     if(match&&onRange)await onRange(options.headers.Range);
-    return match&&rangeSupport?new Response(file.subarray(+match[1],+match[2]+1),{status:206}):new Response(file);
+    return match&&rangeSupport?new Response(file.subarray(+match[1],+match[2]+1),{status:206,headers:{'Content-Range':`bytes ${+match[1]}-${Math.min(+match[2],file.length-1)}/${file.length}`}}):new Response(file);
   };
   const module={exports:{}};
-  vm.runInNewContext(source,{self,fetch,Response,Headers,URL,Uint8Array,Map,module},{filename:'standalone-sw.js'});
+  vm.runInNewContext(source,{self,fetch,Response,Headers,URL,Uint8Array,Map,module,StandaloneIO:require('./static-runtime/io-resilience.js')},{filename:'standalone-sw.js'});
   return {...module.exports,events,requests,files};
 }
 test('browser batch reads clamp EOF and preserve boundaries',async()=>{

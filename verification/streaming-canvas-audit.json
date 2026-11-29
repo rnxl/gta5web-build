@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "build": "d045dd0637",
+  "scope": "Asset I/O, shared WASM views, page/canvas lifecycle and recovery UI",
+  "verification": {
+    "evidence_rung": "exercised in Node with generated pinned-source workers and controlled faults",
+    "selected_node_checks_passed": 26,
+    "python_generated_source_checks_passed": 2,
+    "browser_this_turn": "not exercised; parent reported computer-use policy stop",
+    "scripts": ["test_io_resilience.cjs", "test_canvas_lifecycle.cjs", "test_standalone.cjs", "test_io_resilience_adapter.py", "verify_generated_io.cjs", "verify_generated_loader.cjs"]
+  },
+  "findings": [
+    {"id":"IO-01","source":"standalone/b/d045dd0637/io_worker.js:658","confirmed":"freshViews calls mem.grow(0) with Number although the pinned memory64 engine requires BigInt; the TypeError is swallowed.","fix":"memory64-aware zero-grow synchronization with memory32 TypeError-only fallback; real failures propagate.","test":"BigInt call test and actual adapted worker copy after a simulated concurrent shared-memory growth."},
+    {"id":"IO-02","source":"standalone/b/d045dd0637/io_worker.js:643","confirmed":"readWithoutStore awaits a block then uses the old HEAPU8 view for its destination.","fix":"Synchronize/rebind after each awaited block and validate destination bounds before copying.","test":"Generated worker successfully writes beyond the old view's end after growth; failed reads still wake their native waiter with -1."},
+    {"id":"IO-03","source":"standalone/b/d045dd0637/io_worker.js:624","confirmed":"A short transfer can shrink the recorded immutable file size and retain truncated blocks.","fix":"Validate full range metadata and body bytes before cache/store writes; retry complete transfers and report terminal failure instead of teaching the engine a false EOF."},
+    {"id":"IO-04","source":"static-runtime/standalone-sw.js:40","confirmed":"The old local range adapter accepted 206 and matching body length without validating Content-Range offsets or total size.","fix":"Require matching start/end/total and exact bytes, including split-file parts. Same-length bytes for another offset are refused."},
+    {"id":"IO-05","source":"standalone/b/d045dd0637/io_worker.js:325","confirmed":"Fetch headers and response bodies have no finite deadline; retries cover only an initial response, not partial-body stalls.","fix":"20-second header/read deadlines, bounded retries and complete-range re-fetch after truncation or body failure.","test":"Controlled header fetch and streaming body that ignore normal completion both time out; later complete body recovers."},
+    {"id":"IO-06","source":"standalone/b/d045dd0637/io_worker.js:736","confirmed":"Up to 96 speculative hint groups can fan out into many block fetches ahead of demand.","fix":"Six active block transfers maximum, at most four speculative/one low lane, demand-first scheduling and promotion of joined queued hints.","causal_limit":"The scheduling hazard is confirmed by source and controlled scheduler tests; the original browser flash has not been attributed to it by live timing capture."},
+    {"id":"IO-07","source":"standalone/b/d045dd0637/io_worker.js:388","confirmed":"Short X-Run-Lengths can be accepted by the persistent-store batch path and used to shorten assets.","fix":"Reject incomplete/mismatched batch ranges and leave blocks unindexed."},
+    {"id":"CV-01","source":"standalone/source-page.html:569","confirmed":"Forced resolution returns before bounds checks; zero or excessive inputs can create invalid canvas geometry or allocations.","fix":"All forced and DPR-derived resolutions are positive/even and bounded by profile dimensions and the presenter's 4,194,304-pixel two-history-texture budget."},
+    {"id":"CV-02","source":"standalone/source-page.html:580","confirmed":"Zero-size viewport transitions produce zero CSS width/height.","fix":"Keep the last positive CSS fit while the viewport is zero/hidden. Page fitting never writes backing canvas width or height.","boundary":"Normal original page resize was already CSS-only; it was not a repeated backing-store clear."},
+    {"id":"CV-03","source":"standalone/source-page.html:431","confirmed":"Device loss automatically schedules a page reload after three seconds, discarding the visible image and restarting the game.","fix":"Remove automatic reload; show explicit recovery controls, release native inputs and preserve fatal status until an explicit reload."},
+    {"id":"CV-04","source":"standalone/source-page.html:666","confirmed":"A missing pinned file triggers an automatic reload, although a static local package cannot restore its missing file by reloading.","fix":"Remove stale-build automatic reload and report the missing package file with verification/preparation instructions."},
+    {"id":"CV-05","source":"standalone/b/d045dd0637/loader.js:40","confirmed":"I/O/GPU worker failures are not comprehensively delivered to the page; some are console-only or have no handler.","fix":"Per-session health delivery for worker errors, message decode failures and unhandled rejections, with controlled loader-handler execution tests."},
+    {"id":"CV-06","confirmed":"Fatal rendering faults previously left normal input forwarding active.","fix":"Release held controls, set the input controller unready and exit pointer capture. A later meter/FPS message cannot re-enable input while any fatal fault persists. No claim is made that simulation itself was paused."},
+    {"id":"CV-07","confirmed":"No page watchdog distinguished actual loading advancement from an engine thread that only continues printing mixer heartbeats.","fix":"Startup watchdog tracks only percentage, byte or stage advancement; running watchdog tracks committed-frame publication and applies visibility/resume grace. Warnings offer explicit recovery rather than automatic reload.","boundary":"This surfaces a native startup mutex stall; it does not repair the engine's mutex implementation."},
+    {"id":"CV-08","confirmed":"Attempted-frame FPS can continue while every candidate is rejected.","fix":"Once committed-frame counters are available, FPS does not reset the frame-publication watchdog. Explicit frame-restored recovery clears only recoverable faults."}
+  ],
+  "integration": {
+    "io": "io_resilience_adapter.adapt_io(io), after memory_workers and before final session scoping",
+    "page": "canvas_lifecycle_adapter.adapt_page(build_page(page)), before final session scoping",
+    "loader": "canvas_lifecycle_adapter.adapt_loader(loader), after worker/native adaptations and before final session scoping",
+    "helpers": ["io-resilience.js", "canvas-lifecycle.js"],
+    "diagnostics": "Opt-in diagnostics=1 controls send commands on game-diagnostics-<session>; health uses game-health-<session>. Reports download locally; the helper does not transmit reports."
+  },
+  "limits": [
+    "No browser or original moving/driving black-flash reproduction was observed in this subtask.",
+    "Range/body validation cannot detect same-size content corruption with otherwise correct metadata; use the existing full package SHA-256 verifier.",
+    "Missing/corrupt assets and terminal browser/driver loss may require package repair or explicit reload; no fabricated successful recovery is reported.",
+    "A pathological native deadlock, OS GPU reset, unsupported hardware or external browser failure cannot be proven absent through finite source/Node tests.",
+    "Unrelated live WebGPU presentation and shader translation changes are owned and validated by the other scoped agents."
+  ]
+}

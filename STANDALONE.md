@@ -71,6 +71,11 @@ morph and pigeon-gun mods, classic cheats and Balanced / Smooth / Quality
 profiles. Idle file reads expire and fully free GPU arenas are reclaimed after
 submission. The renderer briefly holds
 incomplete shader frames and the batch adapter reads local ranges in parallel.
+The pre-release renderer now waits for pending shader draws and validates a
+bounded candidate frame before publishing it. GPU/I/O faults have an explicit
+recovery panel and downloadable diagnostics. See
+[BLACK_FLASH_AUDIT.md](BLACK_FLASH_AUDIT.md) for the source audit and the exact
+verification limits. Add `?diagnostics=1` to expose fault-injection controls.
 **Skip intro · Free Roam** loads the city without missions. Story continuation
 after Prologue and a full YimMenu port remain unresolved; details are in
 [MODS.md](MODS.md).

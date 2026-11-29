@@ -6,9 +6,9 @@ test('unfinished shader frames hold the last image until a complete frame is ava
 test('complete frames including intentional dark transitions are never filtered by brightness',()=>{
   const g=presentationGuard();for(let i=0;i<100;i++)assert.equal(g.accept(0),true);assert.equal(g.held,0);
 });
-test('a failed or slow pipeline cannot indefinitely freeze the whole presentation',()=>{
-  const g=presentationGuard();assert.equal(g.accept(1,2,0),false);assert.equal(g.accept(2,2,500),false);assert.equal(g.accept(3,2,750),true);assert.equal(g.accept(4,2,1000),true);
-  assert.equal(g.accept(5,0,1100),true);assert.equal(g.accept(5,0,1200),true);
+test('the compatibility guard never accepts an incomplete frame because time elapsed or compilation stopped',()=>{
+  const g=presentationGuard();assert.equal(g.accept(1,2,0),false);assert.equal(g.accept(2,2,500),false);assert.equal(g.accept(3,2,750),false);assert.equal(g.accept(4,2,1000),false);
+  assert.equal(g.accept(5,0,1100),false);assert.equal(g.accept(5,0,1200),true);
 });
 test('balanced uses a fixed back buffer, conservative worker pool and bounded streaming heap',()=>{
   const q=configure(new URLSearchParams(),{deviceMemory:8,hardwareConcurrency:12});assert.equal(q.get('cores'),'2');assert.equal(q.get('res'),'1280x720');assert.equal(q.get('rscmb'),'512');assert.equal(q.get('iomb'),'128');assert.equal(q.get('fixed'),'1');

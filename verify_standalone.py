@@ -42,7 +42,8 @@ def verify(root, hashes=True):
         required = ['runtime/loader.js', 'runtime/game.js', 'runtime/wgpu_worker.js', 'runtime/io_worker.js',
                     'runtime/native-bindings.json', 'native-worker.js', 'native-client.js',
                     'game-memory.js', 'memory-monitor.js', 'script-globals.js', 'story-properties.js', 'models.json',
-                    'game-controls.js', 'game-performance.js', 'game-shell.js', 'game-shell.css', 'game-menu.js']
+                    'game-controls.js', 'game-performance.js', 'game-shell.js', 'game-shell.css', 'game-menu.js',
+                    'game-presentation.js', 'gpu-health.js', 'io-resilience.js', 'canvas-lifecycle.js']
         for name in required:
             if not (root / name).is_file(): missing.append(name)
         native = {'valid': False, 'sha256_checked': hashes}

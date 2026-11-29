@@ -2,14 +2,20 @@
   'use strict';
   const profiles={
     balanced:{label:'Balanced',low:'1',res:'1280x720',fps:'60',rscmb:'512',iomb:'128'},
-    smooth:{label:'Smooth',low:'1',res:'960x540',fps:'30',rscmb:'384',iomb:'96'},
+    smooth:{label:'Smooth',low:'1',res:'960x540',fps:'30',rscmb:'512',iomb:'96'},
     quality:{label:'Quality',low:'0',res:'1600x900',fps:'60',rscmb:'768',iomb:'192'}
   };
   function configure(q,nav={}){
-    const name=Object.hasOwn(profiles,q.get('profile'))?q.get('profile'):'balanced';
-    const p=profiles[name],small=(nav.deviceMemory||4)<8;
+    const fallback=nav.deviceMemory&&nav.deviceMemory<=4?'smooth':'balanced';
+    const name=Object.hasOwn(profiles,q.get('profile'))?q.get('profile'):fallback;
+    const p=profiles[name];
     q.set('profile',name);
-    for(const key of ['low','res','fps','rscmb','iomb'])if(!q.has(key))q.set(key,key==='rscmb'&&small?'384':p[key]);
+    for(const key of ['low','res','fps','rscmb','iomb'])if(!q.has(key))q.set(key,p[key]);
+    // A 384 MiB native resource heap can evict the streamed road/building
+    // working set while collision and dynamic entities remain. Preserve a
+    // minimum 512 MiB even in saved URLs from older Smooth configurations.
+    const resourceMiB=Number(q.get('rscmb'));
+    if(!Number.isFinite(resourceMiB)||resourceMiB<512)q.set('rscmb','512');
     // The two-core engine pool has fewer workers/stacks and avoids the
     // four-core startup mutex wait observed during browser verification.
     if(!q.has('cores'))q.set('cores','2');

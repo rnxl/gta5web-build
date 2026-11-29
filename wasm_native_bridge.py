@@ -209,6 +209,10 @@ SYMBOLS = {
     'trainer_entity_model': r'^entity_commands::CommandGetEntityModel\(',
     'trainer_active_script': r'^rage::scrThread::GetActiveThread\(\)$',
     'trainer_enter_vehicle': r'^ped_commands::CommandSetPedIntoVehicle\(',
+    'trainer_vehicle_ped_is_in': r'^ped_commands::CommandGetVehiclePedIsIn\(',
+    'trainer_set_heading': r'^entity_commands::CommandSetEntityHeading\(',
+    'trainer_drive_long_range': r'^task_commands::CommandTaskVehicleDriveToCoordLongRange\(',
+    'trainer_clear_ped_tasks': r'^task_commands::CommandClearPedTasks\(',
     'trainer_give_weapon': r'^weapon_commands::CommandGiveWeaponToPed\(',
     'trainer_fire': r'^ped_commands::CommandSetPedShootsAtCoord\(',
     'trainer_mallinfo': r'^dlmallinfo$',
@@ -216,6 +220,29 @@ SYMBOLS = {
 
 
 VERIFIED_NATIVE_ABIS = {
+    'trainer_vehicle_ped_is_in': {
+        'signature': {'args': [127, 127], 'results': [127]},
+        'body_sha256': '85257028f9cffc4ccbfdb85a3bbdcf1e2c1d401f7df79e38dc991f53ad2fe8a3',
+        'abi': {'parameters': ['ped_i32', 'lastVehicle_bool_i32'], 'function_index': 60786},
+    },
+    'trainer_set_heading': {
+        'signature': {'args': [127, 125], 'results': []},
+        'body_sha256': '7cafde65a16287e810765a03ce1ebd45f2595530071fb472be33a37db7f9a9ff',
+        'abi': {'parameters': ['entity_i32', 'heading_degrees_f32'], 'function_index': 53679},
+    },
+    'trainer_drive_long_range': {
+        'signature': {'args': [127, 127, 126, 125, 127, 125], 'results': []},
+        'body_sha256': '0d7b35074d9c03788db86e35013d92bc57125e77214b359936381fa3e29dd616',
+        'abi': {'parameters': ['ped_i32', 'vehicle_i32', 'target_scrVector_i64', 'speed_f32', 'drivingStyle_i32', 'stopRange_f32'],
+                'function_index': 64210, 'input_vector_float_offsets': [0, 8, 16],
+                'evidence': 'Original wrapper WAT reads f32 at target offsets 0,8,16; scalar arguments retain declared types.'},
+    },
+    'trainer_clear_ped_tasks': {
+        'signature': {'args': [127], 'results': []},
+        'body_sha256': '16ce0949bf37ff2f63785bb085ed9aec8f81a4ab5cffd26c62dd93abc20cbba9',
+        'abi': {'parameters': ['ped_i32'], 'function_index': 64295,
+                'behavior': 'ClearPedTasks, not ClearPedTasksImmediately'},
+    },
     'trainer_closest_vehicle_node': {
         'signature': {'args': [126, 126, 126, 127, 125, 125], 'results': [127]},
         'body_sha256': 'adfdb59a0565df7aef27308e1b0b8f6fcf6de43473ae928bfeb5537378beca84',
@@ -243,9 +270,10 @@ def verify_native_binding(module, public, entry):
     digest = hashlib.sha256(module.body(entry['index'])).hexdigest()
     if digest != expected['body_sha256']:
         raise ValueError('Verified native body changed: ' + public)
-    callee = expected['abi']['callee_index']
-    if hashlib.sha256(module.body(callee)).hexdigest() != expected['abi']['callee_body_sha256']:
-        raise ValueError('Verified native callee changed: ' + public)
+    callee = expected['abi'].get('callee_index')
+    if callee is not None:
+        if hashlib.sha256(module.body(callee)).hexdigest() != expected['abi']['callee_body_sha256']:
+            raise ValueError('Verified native callee changed: ' + public)
     return {**entry, 'body_sha256': digest, 'abi': expected['abi']}
 
 

@@ -171,12 +171,21 @@
   function parseMemoryLog(line, level) {
     const message = String(line == null ? '' : line).trim();
     // Native engine diagnostics may arrive over printErr/stderr. This exact
-    // counter is informational even on that channel; malloc alone is no error.
-    const match = /^\[wasm\]\s+mem:\s+malloc arena (\d+(?:\.\d+)?) MB \(in use (\d+(?:\.\d+)?) MB\)$/.exec(message);
+    // Bare counters and this pinned build's complete pool breakdown are
+    // informational even on stderr. Anchor the entire known grammar so an OOM
+    // or an arbitrary diagnostic suffix cannot be mistaken for a healthy line.
+    const match = /^\[wasm\]\s+mem:\s+malloc arena (\d+(?:\.\d+)?) MB \(in use (\d+(?:\.\d+)?) MB\)(?:, game virtual (\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?) MB, resource virtual (\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?) MB, game physical (\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?) MB, resource physical (\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?) MB)?$/.exec(message);
     if (match) {
-      const arenaMiB = Number(match[1]), inUseMiB = Number(match[2]);
-      if (Number.isFinite(arenaMiB) && Number.isFinite(inUseMiB)) {
-        return { kind: 'wasm-memory', severity: 'info', hardError: false, message, arenaMiB, inUseMiB };
+      const values = match.slice(1, match[3] === undefined ? 3 : 11).map(Number);
+      if (values.every(value => Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER)) {
+        const entry = { kind: 'wasm-memory', severity: 'info', hardError: false, message, arenaMiB: values[0], inUseMiB: values[1] };
+        if (match[3] !== undefined) {
+          entry.nativePools = {};
+          for (const [i, key] of ['gameVirtual', 'resourceVirtual', 'gamePhysical', 'resourcePhysical'].entries()) {
+            entry.nativePools[key] = { usedMiB: values[2 + i * 2], budgetMiB: values[3 + i * 2] };
+          }
+        }
+        return entry;
       }
     }
     const memoryError = /\bout[ -]+of[ -]+memory\b|\b(?:OOM|GPUOutOfMemoryError|OutOfMemoryError|ERR_OUT_OF_MEMORY)\b|\b(?:allocation|alloc) (?:failed|failure)\b|\bfailed to allocate\b|\b(?:cannot|could not|unable to) (?:enlarge|grow|allocate) (?:the )?memory\b|\bmalloc\b[^\n]{0,80}\b(?:failed|failure|returned (?:null|0x0|0))\b|\bmemory(?:\.| )grow\b[^\n]{0,80}\b(?:failed|failure)\b|\bmemory access out of bounds\b/i.test(message);

@@ -8,6 +8,8 @@ without the Python proxy or a connection to playgta5.com. See
 [STANDALONE.md](STANDALONE.md) for preparation, launch and verification commands.
 After preparation, run **Launch-WASM.cmd**. The complete pinned download and
 GTA V Sandbox rendering/movement were verified on November 28, 2026.
+For a muted launch in a separate Edge window, run **Play-Muted.cmd**. It reuses
+the localhost host and preserves the game's mute preference across reloads.
 The standalone launcher now loads automatically into Story Mode on first use
 and remembers the last selected mode. Story Mode and Sandbox are available in
 the top menu. Click the game once to capture the mouse; Escape releases it.
@@ -24,6 +26,9 @@ Rendering and streaming fault fixes are developed on **pre-release**;
 GPU verification, diagnostic controls and remaining gameplay checks.
 Both missing MSAA shaders are repaired; the later whole-PC display blackout is
 tracked separately in [SHADERS_AND_DISPLAY.md](SHADERS_AND_DISPLAY.md).
+The November 29 map-streaming follow-up raises the minimum native streaming
+setting to 512 MiB, adds bounded shader prewarming and records two long driving
+checks. See [WORLD_STREAMING.md](WORLD_STREAMING.md) for measurements and limits.
 The instructions below describe the earlier live-proxy and archival launcher.
 
 **Local/offline gameplay needs a separate snapshot.** This repository contains the JavaScript browser

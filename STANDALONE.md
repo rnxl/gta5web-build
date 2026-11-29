@@ -5,6 +5,11 @@ its build identifier and manifest, and downloads the engine and assets to
 `standalone/`. Runtime requests are served from this local/static package.
 There is no Python proxy and no dependency on the upstream site during play.
 
+The latest map, performance and mute changes are documented in
+[WORLD_STREAMING.md](WORLD_STREAMING.md). **Play-Muted.cmd** launches the prepared
+package in Edge with Smooth and persistent mute enabled. The earlier validation
+notes below retain their original dates and scopes.
+
 The engine is already WebAssembly. Its original download is preserved byte for
 byte with a SHA-256 inventory. Preparation also generates a separate, pinned
 WASM adapter for typed native mod calls, plus a binding/hash report. JavaScript
@@ -120,9 +125,11 @@ computer has no internet connection.
 - Foreign-origin fetch requests are rejected. The adapter's local diagnostic
   endpoint is `/standalone-status.json`.
 - The launcher defaults to Balanced with low graphics, a fixed render buffer,
-  two engine cores and no duplicate persistent asset cache. Smaller-memory
-  devices keep two cores and a 384 MiB resource budget. Balanced uses 512 MiB
-  resources and a 128 MiB file cache. Save data uses IndexedDB
+  two engine cores and no duplicate persistent asset cache. First launches on
+  browsers reporting at most 4 GiB choose Smooth at 960×540 / 30 FPS. Explicit
+  and saved presets retain priority. Native streaming settings have a 512 MiB
+  minimum, including older URLs requesting 384 MiB. Balanced uses a 128 MiB
+  file cache; Smooth uses 96 MiB. Save data uses IndexedDB
   userdata implementation.
 
 Multiplayer requires a separate network service and is disabled in this

@@ -3,6 +3,9 @@ Standalone GTA5Web browser package
 Run Start-Static.cmd. The browser loads the game automatically, with no Start
 button. First use opens Story Mode; later launches remember your last mode.
 Use the top Story Mode / Sandbox links to switch modes.
+Mute game sound persists across reloads and mode changes. Opening with
+?profile=smooth&muted=1 starts muted; restore sound explicitly with the checkbox.
+Smooth now keeps a minimum 512 MiB native streaming setting to preserve the map.
 The optional local file host requires Node.js. If port 8080 is occupied,
 run Start-Static.cmd 8081 instead. Keep the file host running while playing.
 

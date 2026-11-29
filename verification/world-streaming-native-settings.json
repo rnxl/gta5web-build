@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "evidence": "Pinned-WASM static decoding plus separately identified controlled-browser console pool observations; no map-correctness claim.",
+  "source": {
+    "path": "standalone/b/d045dd0637/game.wasm",
+    "sha256": "c6445914eec76d7c63fe3893ce8e319a9af623a52cb0862cb30989274d4b26c9",
+    "length": 63920645,
+    "decoder": "WABT1.0.42 wasm2wat --enable-all --no-debug-names --no-check on non-executable selected-body fixture"
+  },
+  "functions": [
+    {
+      "index": 95,
+      "name": "__wasm_call_ctors",
+      "body_file_offset": 364943,
+      "body_byte_length": 875301,
+      "body_sha256": "d0c8c98d82d6632224bbd7cca35308a2e70e4cce939a393e602dc8c33a9a11e9"
+    },
+    {
+      "index": 98,
+      "name": "__wasm_init_memory",
+      "body_file_offset": 1240695,
+      "body_byte_length": 124692,
+      "body_sha256": "3170b984f0fbfae34c333a62b56448d8e231008d8b7cdaeccd0469a1acbb0015"
+    },
+    {
+      "index": 100,
+      "name": "InitGameHeap_t::InitGameHeap_t()",
+      "body_file_offset": 1365392,
+      "body_byte_length": 1563,
+      "body_sha256": "e850d77e7a99dc2e74cd62b9f452c4aa090514a87372d46e3415bea0524bf9a9"
+    },
+    {
+      "index": 3088,
+      "name": "rage::sysParam::Get(float&) const",
+      "body_file_offset": 2370575,
+      "body_byte_length": 43,
+      "body_sha256": "a38b7ba1975318bbf9188095297a8edeedbc566f9cbd56825530613a1b9a0c87"
+    },
+    {
+      "index": 31137,
+      "name": "CApp::UpdateState(int, int, rage::fwFsm::Event)",
+      "body_file_offset": 15612086,
+      "body_byte_length": 480599,
+      "body_sha256": "1ab93bd34c640260a398a6bf00096659e95c89cb753d8fa1d04b98d75e89eaeb"
+    },
+    {
+      "index": 69366,
+      "name": "CSettingsManager::ApplySettings()",
+      "body_file_offset": 30408418,
+      "body_byte_length": 1770,
+      "body_sha256": "173d0d2b9fa2f3cb9ed2eff9f6c629db0c14d5d065a81487ec0670556cede958"
+    },
+    {
+      "index": 95612,
+      "name": "atof",
+      "body_file_offset": 43527047,
+      "body_byte_length": 10,
+      "body_sha256": "430140b4484b1f5acab37dcfd8081fab5da66509b6712f04bbbf984e9bab7c03"
+    },
+    {
+      "index": 31847,
+      "name": "CSettingsManager::GetInstance()",
+      "body_file_offset": 16656410,
+      "body_byte_length": 63,
+      "body_sha256": "2d198d5f1fea0c9414e379040273d9fe18099b3aa1cc1afc9ab06c97acec5e67"
+    },
+    {
+      "index": 64039,
+      "name": "streaming_commands::CommandGetLodScale()",
+      "body_file_offset": 29160581,
+      "body_byte_length": 10,
+      "body_sha256": "fce252b9920ae03963f4eb16fa70810614b036b07acebd9a6bfcc7c13b171ec5"
+    }
+  ],
+  "strings": [
+    {
+      "value": "lodScale",
+      "file_offset": 45465927,
+      "initialized_memory_address": 1834156,
+      "raw_hex": "6c6f645363616c6500"
+    },
+    {
+      "value": "MaxLODScale",
+      "file_offset": 45466534,
+      "initialized_memory_address": 1834763,
+      "raw_hex": "4d61784c4f445363616c6500"
+    },
+    {
+      "value": "[QUALITY SETTINGS] Set Lod Distance Level (0.0-1.0f)",
+      "file_offset": 47216214,
+      "initialized_memory_address": 3584443,
+      "raw_hex": "5b5155414c4954592053455454494e47535d20536574204c6f642044697374616e6365204c6576656c2028302e302d312e30662900"
+    },
+    {
+      "value": "[QUALITY SETTINGS] Maximum lod scale (0.0-1.0)",
+      "file_offset": 47343977,
+      "initialized_memory_address": 3712206,
+      "raw_hex": "5b5155414c4954592053455454494e47535d204d6178696d756d206c6f64207363616c652028302e302d312e302900"
+    },
+    {
+      "value": "gameResourceMB",
+      "file_offset": 46643415,
+      "initialized_memory_address": 3011644,
+      "raw_hex": "67616d655265736f757263654d4200"
+    }
+  ],
+  "lodScale": {
+    "sysParamObject": 32421128,
+    "parse_function": 3088,
+    "parsing": "atof then f32 conversion, clamp0..1",
+    "settings_offset": 36,
+    "effective_curve": "Not fully traced; normalized input zero alone does not prove a zero distance.",
+    "settings_object": "CSettingsManager singleton returned by31847; CApp31137 keeps that returned pointer before writing field36.",
+    "singleton_memory_address": 26784632,
+    "settings_memory_address": 26784668,
+    "current_effective_value_probe": {
+      "function_index": 64039,
+      "name": "streaming_commands::CommandGetLodScale()",
+      "signature": {
+        "args": [],
+        "results": [
+          125
+        ]
+      },
+      "current_LOD_memory_address": 30680004,
+      "decoded_body": "  (func (;64039;) (type 80) (result f32)\n    i64.const 30680004\n    f32.load)",
+      "body_hex": "0042c4c7d00e2a02000b",
+      "limitation": "This getter returns the current effective scale; the full curve from normalized setting36 to this scale remains untraced."
+    }
+  },
+  "MaxLODScale": {
+    "sysParamObject": 32422712,
+    "parse_function": 3088,
+    "settings_offset": 164,
+    "apply_function": 69366,
+    "output_memory_address": 30679952,
+    "formula": "f32[12552684] + normalizedInput * (f32[12552688] - f32[12552684])",
+    "normalized_input_range": [
+      0,
+      1
+    ],
+    "effective_output_range": [
+      1.0,
+      1.75
+    ],
+    "endpoints": [
+      {
+        "memory_address": 12552684,
+        "data_segment_index": 2716,
+        "data_segment_destination": 12552490,
+        "data_segment_source_offset": 0,
+        "data_segment_length": 1809,
+        "file_offset": 56076351,
+        "raw_hex": "0000803f",
+        "f32": 1.0,
+        "memory_init_excerpt": "i64.const 12552490\n        i32.const 0\n        i32.const 1809\n        memory.init 2716"
+      },
+      {
+        "memory_address": 12552688,
+        "data_segment_index": 2716,
+        "data_segment_destination": 12552490,
+        "data_segment_source_offset": 0,
+        "data_segment_length": 1809,
+        "file_offset": 56076355,
+        "raw_hex": "0000e03f",
+        "f32": 1.75,
+        "memory_init_excerpt": "i64.const 12552490\n        i32.const 0\n        i32.const 1809\n        memory.init 2716"
+      }
+    ],
+    "conclusion": "-MaxLODScale=0 selects effective maximumLODscale1.0; it does not set the physical maximumLODscale to zero."
+  },
+  "gameResourceMB": {
+    "initialization_function": 100,
+    "getter_import_index": 17,
+    "getter_import_name": "wasm_module_int_js",
+    "default_MiB": 1024,
+    "conversion": "signed integer extended to i64 and shifted left20",
+    "conclusion": "HeapInit100 reads the requested MiB integer and passes bytes shifted left20 into initial heap setup. This does not establish a1:1 mapping to the later console-reported resource virtual pool budget.",
+    "observed_pool_limits": {
+      "evidence_kind": "Controlled native console observations",
+      "runs": [
+        {
+          "source": "work/edge-controlled384.log",
+          "requested_rscMB": 384,
+          "setting_provenance": "Controlled test configuration supplied by parent agent;512also recorded in work/traversal-fixed-baseline.json query.",
+          "reported_resource_virtual_budgets_MiB": [
+            256,
+            576
+          ],
+          "largest_reported_resource_virtual_budget_MiB": 576,
+          "reported_game_virtual_budgets_MiB": [
+            466
+          ],
+          "sample": {
+            "source_line": 1521,
+            "counter": "[wasm] mem: malloc arena 2192 MB (in use 2149 MB), game virtual 378/466 MB, resource virtual 395/576 MB, game physical 18/256 MB, resource physical 18/256 MB",
+            "game_virtual_used_MiB": 378,
+            "game_virtual_budget_MiB": 466,
+            "resource_virtual_used_MiB": 395,
+            "resource_virtual_budget_MiB": 576
+          }
+        },
+        {
+          "source": "work/edge-fixed-baseline.log",
+          "requested_rscMB": 512,
+          "setting_provenance": "Controlled test configuration supplied by parent agent;512also recorded in work/traversal-fixed-baseline.json query.",
+          "reported_resource_virtual_budgets_MiB": [
+            256,
+            512,
+            768
+          ],
+          "largest_reported_resource_virtual_budget_MiB": 768,
+          "reported_game_virtual_budgets_MiB": [
+            466
+          ],
+          "sample": {
+            "source_line": 1265,
+            "counter": "[wasm] mem: malloc arena 2387 MB (in use 2347 MB), game virtual 382/466 MB, resource virtual 521/768 MB, game physical 0/256 MB, resource physical 0/256 MB",
+            "game_virtual_used_MiB": 382,
+            "game_virtual_budget_MiB": 466,
+            "resource_virtual_used_MiB": 521,
+            "resource_virtual_budget_MiB": 768
+          }
+        }
+      ],
+      "interpretation": "The largest reported resource virtual budget is1.5times requested rscMB in these two runs (384\u2192576 and512\u2192768). Earlier lines show lower budgets as pools grow. These observations are not proof of a universal fixed cap or of the internal growth algorithm.",
+      "map_void_causality": "Unproven; game virtual reported466MiB in both configurations."
+    }
+  },
+  "limitations": [
+    "Static decoding does not establish the cause of disappearing geometry.",
+    "No lowLOD or resourceheap settings changed.",
+    "lodScale effective rendering-distance curve remains untraced."
+  ],
+  "decoder_checks": {
+    "selected_functions": [
+      95,
+      98,
+      100,
+      3088,
+      31137,
+      31847,
+      68386,
+      69366
+    ],
+    "data_segments": 4079,
+    "decoded_memory_init_mappings": 4079,
+    "retained_original_data": false,
+    "fixture_execution": false
+  },
+  "excerpts": {
+    "95:i64.const 32421128": "    call 3082\n    i64.const 32421128\n    i64.const 1834156\n    i64.const 3584443\n    call 3082\n    i64.const 32421176",
+    "95:i64.const 32422712": "    call 3082\n    i64.const 32422712\n    i64.const 1834763\n    i64.const 3712206\n    call 3082\n    i64.const 32422760",
+    "31137:i64.const 32421128": "                  i64.const 32421128\n                  local.get 4\n                  i64.const 168\n                  i64.add\n                  call 3088\n                  if  ;; label = @8\n                    local.get 0\n                    f32.const 0x0p+0 (;=0;)\n                    f32.const 0x1p+0 (;=1;)\n                    local.get 4\n                    f32.load offset=168\n                    local.tee 47\n                    local.get 47\n                    f32.const 0x1p+0 (;=1;)\n                    f32.gt\n                    select\n                    local.get 47\n                    f32.const 0x0p+0 (;=0;)\n                    f32.lt\n                    select\n                    f32.store offset=36\n                  end\n                  i64.const 32421176\n                  local.get 4\n                  i64.const 164",
+    "31137:i64.const 32422712": "                  i64.const 32422712\n                  local.get 4\n                  i64.const 24\n                  i64.add\n                  call 3088\n                  if  ;; label = @8\n                    local.get 0\n                    f32.const 0x0p+0 (;=0;)\n                    f32.const 0x1p+0 (;=1;)\n                    local.get 4\n                    f32.load offset=24\n                    local.tee 47\n                    local.get 47\n                    f32.const 0x1p+0 (;=1;)\n                    f32.gt\n                    select\n                    local.get 47\n                    f32.const 0x0p+0 (;=0;)\n                    f32.lt\n                    select\n                    f32.store offset=164\n                  end\n                  i64.const 32422760\n                  local.get 4\n                  i64.const 20",
+    "69366:i64.const 30679952": "    i64.const 30679952\n    i64.const 12552688\n    f32.load\n    i64.const 12552684\n    f32.load\n    local.tee 4\n    f32.sub\n    local.get 0\n    f32.load offset=164\n    f32.mul\n    local.get 4\n    f32.add\n    f32.store\n    i64.const 11799320\n    local.get 0",
+    "100:i64.const 3011644": "      i64.const 3011644\n      i32.const 1024\n      call 17\n      i64.extend_i32_s\n      i64.const 20\n      i64.shl\n      call 3296\n      i64.const 6\n      call 95611\n      i64.const 13259616"
+  },
+  "native_memory_telemetry": {
+    "source": "static-runtime/game-memory.js parseMemoryLog + static-runtime/memory-monitor.js snapshot",
+    "recognized_formats": [
+      "Bare malloc arena/in-use counter",
+      "The exact complete four-pool breakdown in gameVirtual,resourceVirtual,gamePhysical,resourcePhysical order"
+    ],
+    "diagnostic_field": "nativePools.<pool>.usedMiB / budgetMiB",
+    "verification": {
+      "command": "node --test test_game_memory.cjs test_native_client.cjs",
+      "tests": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "Focused Node checks load the actual native-client.js and memory-monitor.js together in one VM with a shared page performance clock; no browser or GPU was started."
+    },
+    "limits": "Diagnostic reporting only; no pool budgets, eviction policies, quality settings or game state are modified. Generated standalone package has not been rebuilt by this subtask.",
+    "freshness": {
+      "defect": "Previously, snapshot() preferred the op8 mailbox forever after its first successful sample, even when later console counters had newer arena/in-use values. Historical run JSON memory snapshots can therefore be stale.",
+      "fix": "native-client timestamps only acknowledged successful op8 commands with memorySampledAt. The monitor timestamps parsed native counters on the same page clock and selects the newer source. Untimestamped old-client values are used only when no parsed counters exist. FPS and unrelated commands do not refresh the memory sample.",
+      "diagnostic_fields": [
+        "memorySampledAt",
+        "memorySource",
+        "nativePools"
+      ],
+      "timestamp_meaning": "Page observation time: native command acknowledgement or console counter receipt, not an instrumented native allocation timestamp.",
+      "checks": [
+        "A later parsed counter replaces an older successful op8 value.",
+        "A later successful op8 sample replaces an older parsed counter.",
+        "FPS messages, unrelated commands and failed op8 commands do not advance the sample timestamp.",
+        "Malformed/OOM lines preserve the prior sample and retain the error.",
+        "Legacy clients without timestamps are only a fallback before any parsed counter."
+      ],
+      "historical_memory_plateau_evidence": "Use the native console counters in work/edge-controlled384.log and work/edge-fixed-baseline.log for actual pool/allocator progress; historical traversal JSON memory snapshots alone do not establish a memory plateau."
+    }
+  }
+}

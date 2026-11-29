@@ -43,14 +43,20 @@ guaranteed frame rates:
 | Profile | Render size / target | Resource budget | File cache budget |
 | --- | --- | --- | --- |
 | Balanced | 1280×720 / 60 FPS | 512 MiB | 128 MiB |
-| Smooth | 960×540 / 30 FPS | 384 MiB | 96 MiB |
+| Smooth | 960×540 / 30 FPS | 512 MiB | 96 MiB |
 | Quality | 1600×900 / 60 FPS | 768 MiB | 192 MiB |
 
 All presets default to two engine cores, reducing the worker/stack footprint.
 A four-core test reload stalled at an audio-startup mutex; the two-core launch
-passed that stage. Devices reporting less than 8 GiB keep a 384 MiB resource
-budget. `cores`, `rscmb` and `iomb` query parameters
-override the budgets; the file cache is clamped to 64–512 MiB.
+passed that stage. Fresh launches on browsers reporting at most 4 GiB select
+Smooth; explicit and saved preset choices are preserved. `cores`, `rscmb` and
+`iomb` query parameters override the budgets, with a minimum 512 MiB native
+streaming setting and a 64–512 MiB file cache. The 384 MiB setting reproduced
+missing map surfaces during movement. See [WORLD_STREAMING.md](WORLD_STREAMING.md).
+
+**Mute game sound** persists across reloads and mode changes. `muted=1` forces
+the saved preference to muted. Restoring sound requires an explicit checkbox
+choice. The AudioWorklet continues draining while its output gain is zero.
 
 ## Memory reclamation and the 2397 MB line
 

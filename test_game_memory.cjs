@@ -151,6 +151,82 @@ test('WASM arena counters are informational, including stderr, and retain both n
   assert.equal(parseMemoryLog('[wasm] mem: malloc arena 3072 MB (in use 1220 MB): OOM').hardError, true);
 });
 
+const extendedMemoryLine = '[wasm] mem: malloc arena 2398 MB (in use 2352 MB), game virtual 381/466 MB, resource virtual 518/768 MB, game physical 0/256 MB, resource physical 0/256 MB';
+const expectedNativePools = {gameVirtual:{usedMiB:381,budgetMiB:466},resourceVirtual:{usedMiB:518,budgetMiB:768},gamePhysical:{usedMiB:0,budgetMiB:256},resourcePhysical:{usedMiB:0,budgetMiB:256}};
+
+test('complete native pool counters retain all four pools and remain informational on stderr', () => {
+  const entry = parseMemoryLog(extendedMemoryLine, 'error');
+  assert.equal(entry.kind, 'wasm-memory');assert.equal(entry.severity, 'info');assert.equal(entry.hardError, false);
+  assert.equal(entry.arenaMiB, 2398);assert.equal(entry.inUseMiB, 2352);assert.deepEqual(entry.nativePools, expectedNativePools);
+  const decimal = parseMemoryLog(extendedMemoryLine.replace('518/768', '768.5/768'), 'fatal');
+  assert.deepEqual(decimal.nativePools.resourceVirtual, {usedMiB:768.5,budgetMiB:768});
+  assert.equal(decimal.hardError, false); // Reporting an over-budget pool remains useful telemetry.
+});
+
+test('native pool grammar does not hide malformed values, incomplete breakdowns or failure suffixes', () => {
+  for (const line of [extendedMemoryLine + ': OOM', extendedMemoryLine + ', allocation failed', extendedMemoryLine + ' memory.grow failed']) {
+    const parsed = parseMemoryLog(line);assert.equal(parsed.kind, 'memory-error', line);assert.equal(parsed.hardError, true, line);assert.equal(parsed.nativePools, undefined);
+  }
+  for (const line of [
+    extendedMemoryLine + ', all good', extendedMemoryLine.replace(', resource physical 0/256 MB', ''),
+    extendedMemoryLine.replace('game virtual', 'game Virtual'), extendedMemoryLine.replace('518/768', '-1/768'),
+    extendedMemoryLine.replace('518/768', 'NaN/768'), extendedMemoryLine.replace('518/768', 'Infinity/768'),
+    extendedMemoryLine.replace('518/768', '1e3/768'), extendedMemoryLine.replace('518/768', '9007199254740992/768'),
+    extendedMemoryLine.replace('518/768', '9'.repeat(400)+'/768')
+  ]) {
+    const parsed = parseMemoryLog(line, 'error');assert.notEqual(parsed.kind, 'wasm-memory', line);assert.equal(parsed.hardError, true, line);assert.equal(parsed.nativePools, undefined);
+  }
+});
+
+test('memory monitor exposes native pools in diagnostics without losing errors or leaking mutable state', () => {
+  const context = vm.createContext({window:{StandaloneSession:'memory-fixture'},StandaloneMemory:memory,performance:{now:()=>10},BroadcastChannel:class{postMessage(){}}});
+  vm.runInContext(fs.readFileSync(require.resolve('./static-runtime/memory-monitor.js'),'utf8'),context);
+  const monitor = context.window.StandaloneMemoryMonitor;monitor.message({ch:'game-log',level:'error',msg:extendedMemoryLine});
+  const snapshot = monitor.snapshot();assert.deepEqual(JSON.parse(JSON.stringify(snapshot.nativePools)),expectedNativePools);
+  assert.equal(snapshot.arenaMiB,2398);assert.equal(snapshot.inUseMiB,2352);assert.equal(snapshot.lastError,'');
+  snapshot.nativePools.resourceVirtual.usedMiB=0;assert.equal(monitor.snapshot().nativePools.resourceVirtual.usedMiB,518);
+  monitor.message({ch:'game-log',msg:extendedMemoryLine+': OOM'});assert.match(monitor.snapshot().lastError,/OOM/);
+  monitor.message({ch:'game-log',msg:'[wasm] mem: malloc arena 2400 MB (in use 2350 MB)'});
+  assert.equal(monitor.snapshot().nativePools,null);assert.match(monitor.snapshot().lastError,/OOM/);
+});
+
+test('memory monitor selects the newer actual client sample or parsed counter and FPS does not refresh either', async () => {
+  let time=0,arenaMiB=2398,inUseMiB=2352,fail=false;const channels=[];
+  const shared={buffer:new SharedArrayBuffer(65536)},words=new Int32Array(shared.buffer,1024,64);
+  const window={StandaloneSession:'freshness-fixture',dispatchEvent(){}},document={body:{dataset:{}}};
+  const context=vm.createContext({window,document,CustomEvent:class{},StandaloneMemory:memory,Int32Array,Atomics,performance:{now:()=>time},
+    BroadcastChannel:class{constructor(){channels.push(this)}postMessage(){}},
+    setTimeout:resolve=>queueMicrotask(()=>{time+=40;if(!fail&&words[1]===8){words[22]=arenaMiB;words[23]=inUseMiB;words[24]=1}words[5]=1;Atomics.store(words,0,fail?-1:3);resolve()})});
+  vm.runInContext(fs.readFileSync(require.resolve('./static-runtime/native-client.js'),'utf8'),context);
+  vm.runInContext(fs.readFileSync(require.resolve('./static-runtime/memory-monitor.js'),'utf8'),context);
+  const native=window.StandaloneNative,monitor=window.StandaloneMemoryMonitor;native.attach({memory:shared,block:1024});monitor.attach(shared);
+  assert.equal(native.status().memorySampledAt,null);await native.run(8);assert.equal(native.status().memorySampledAt,40);
+  assert.equal(monitor.snapshot().arenaMiB,2398);assert.equal(monitor.snapshot().memorySource,'native');
+  time=80;monitor.message({ch:'game-log',msg:'[wasm] mem: malloc arena 2400 MB (in use 2355 MB)'});
+  assert.equal(monitor.snapshot().arenaMiB,2400);assert.equal(monitor.snapshot().memorySampledAt,80);assert.equal(monitor.snapshot().memorySource,'console');
+  time=120;channels[0].onmessage({data:{fps:30,framesHeld:0}});
+  assert.equal(monitor.snapshot().arenaMiB,2400);assert.equal(monitor.snapshot().memorySampledAt,80);assert.equal(monitor.snapshot().fps,30);
+  time=160;arenaMiB=2450;inUseMiB=2420;await native.run(8);
+  assert.equal(monitor.snapshot().arenaMiB,2450);assert.equal(monitor.snapshot().inUseMiB,2420);assert.equal(monitor.snapshot().memorySampledAt,200);assert.equal(monitor.snapshot().memorySource,'native');
+  time=240;monitor.message({ch:'game-log',msg:extendedMemoryLine+': OOM'});
+  assert.equal(monitor.snapshot().memorySampledAt,200);assert.match(monitor.snapshot().lastError,/OOM/);
+  time=280;await native.run(1);assert.equal(native.status().memorySampledAt,200);
+  time=360;fail=true;await assert.rejects(native.run(8),/rejected/);assert.equal(native.status().memorySampledAt,200);
+  assert.equal(monitor.snapshot().arenaMiB,2450);assert.match(monitor.snapshot().lastError,/OOM/);
+  time=440;monitor.message({ch:'game-log',msg:'[wasm] mem: malloc arena 2460 MB (in use 2425 MB)'});
+  assert.equal(monitor.snapshot().arenaMiB,2460);assert.equal(monitor.snapshot().memorySampledAt,440);assert.equal(monitor.snapshot().memorySource,'console');
+});
+
+test('untimestamped legacy native memory is a fallback only until console counters are known', () => {
+  let time=0;const legacy={arenaMiB:2398,inUseMiB:2352},window={StandaloneSession:'legacy-fixture',StandaloneNative:{status:()=>legacy}};
+  const context=vm.createContext({window,StandaloneMemory:memory,performance:{now:()=>time},BroadcastChannel:class{postMessage(){}}});
+  vm.runInContext(fs.readFileSync(require.resolve('./static-runtime/memory-monitor.js'),'utf8'),context);
+  const monitor=window.StandaloneMemoryMonitor;assert.equal(monitor.snapshot().arenaMiB,2398);assert.equal(monitor.snapshot().memorySampledAt,null);
+  monitor.message({ch:'game-log',msg:'[wasm] mem: malloc arena 2400 MB (in use 2355 MB)'});
+  assert.equal(monitor.snapshot().arenaMiB,2400);assert.equal(monitor.snapshot().memorySampledAt,0);
+  for (const invalid of [undefined,null,NaN,Infinity,-1,'100']){legacy.memorySampledAt=invalid;time=100;assert.equal(monitor.snapshot().arenaMiB,2400);}
+});
+
 test('only actual failures or explicit error channels count as hard errors, not malloc mentions', () => {
   const failures = ['OOM: requested 16777216 bytes', 'out of memory allocating 1024 bytes', 'GPUOutOfMemoryError: 16777216 bytes', 'ERR_OUT_OF_MEMORY', 'malloc failed: 4096 bytes', 'malloc returned 0x0 for 128 bytes', 'allocation failed (65536)', 'Cannot enlarge memory arrays', 'memory.grow failed at 16384 pages', 'RuntimeError: memory access out of bounds'];
   for (const line of failures) {

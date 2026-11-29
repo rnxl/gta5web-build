@@ -1,0 +1,597 @@
+{
+  "passed": true,
+  "evidence": "exercised: exact generated arena allocator, relocation, destroy and doDraw functions; native Dawn GPU image readbacks. Synthetic meshes, not GTA world-streaming proof.",
+  "source": "standalone/runtime/wgpu_worker.js",
+  "sourceSha256": "8ccac1a890097aaa455f784c42d443ace7ad03c0978441643bfb56766344e903",
+  "extractedSha256": {
+    "allocator": "c57d87d3632fc25b01bbcefa6640ec1fb2cf66d85daee226b668623c2ff2ca6b",
+    "draw": "22c7a552812b2432503ec379ea08c4a59387f2864196893a8c53be31ab0a0b81",
+    "pass": "563aa7c7fd65ea4e94ea802a3d8488b25eeb0f65fb782bd0d58d3659168a9f8f",
+    "destroy": "fbf2bcc10ad6d0a34f3b8b83ef7190a6fa160cd0a54427b0e0d4f1e2644c3fe7"
+  },
+  "cases": [
+    {
+      "spec": {
+        "positionStride": 8,
+        "colorStride": 16,
+        "instanceStride": 12,
+        "indexed": false,
+        "index32": false,
+        "foldVertex": false,
+        "foldInstance": false,
+        "offsetVertices": 2,
+        "baseVertex": 0,
+        "startVertex": 1,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 8,
+        "colorStride": 16,
+        "instanceStride": 12,
+        "indexed": false,
+        "index32": false,
+        "foldVertex": true,
+        "foldInstance": true,
+        "offsetVertices": 2,
+        "baseVertex": 0,
+        "startVertex": 1,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 8,
+        "colorStride": 16,
+        "instanceStride": 12,
+        "indexed": true,
+        "index32": false,
+        "foldVertex": false,
+        "foldInstance": false,
+        "offsetVertices": 2,
+        "baseVertex": 1,
+        "startVertex": 0,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 8,
+        "colorStride": 16,
+        "instanceStride": 12,
+        "indexed": true,
+        "index32": false,
+        "foldVertex": true,
+        "foldInstance": true,
+        "offsetVertices": 2,
+        "baseVertex": 1,
+        "startVertex": 0,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 12,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": false,
+        "index32": false,
+        "foldVertex": false,
+        "foldInstance": false,
+        "offsetVertices": 2,
+        "baseVertex": 0,
+        "startVertex": 1,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 12,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": false,
+        "index32": false,
+        "foldVertex": true,
+        "foldInstance": true,
+        "offsetVertices": 2,
+        "baseVertex": 0,
+        "startVertex": 1,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 12,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": true,
+        "index32": false,
+        "foldVertex": false,
+        "foldInstance": false,
+        "offsetVertices": 2,
+        "baseVertex": 1,
+        "startVertex": 0,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 12,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": true,
+        "index32": false,
+        "foldVertex": true,
+        "foldInstance": true,
+        "offsetVertices": 2,
+        "baseVertex": 1,
+        "startVertex": 0,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 20,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": false,
+        "index32": true,
+        "foldVertex": false,
+        "foldInstance": false,
+        "offsetVertices": 2,
+        "baseVertex": 0,
+        "startVertex": 1,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 20,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": false,
+        "index32": true,
+        "foldVertex": true,
+        "foldInstance": true,
+        "offsetVertices": 2,
+        "baseVertex": 0,
+        "startVertex": 1,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 20,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": true,
+        "index32": true,
+        "foldVertex": false,
+        "foldInstance": false,
+        "offsetVertices": 2,
+        "baseVertex": 1,
+        "startVertex": 0,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 20,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": true,
+        "index32": true,
+        "foldVertex": true,
+        "foldInstance": true,
+        "offsetVertices": 2,
+        "baseVertex": 1,
+        "startVertex": 0,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 1
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "542941f7f3d3141fd7f4964eedbf77bf6d44b84cd5bcfdbb548c6655fa760325",
+          "coloredPixels": 714
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 28,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": false,
+        "index32": false,
+        "foldVertex": false,
+        "foldInstance": false,
+        "offsetVertices": 2,
+        "baseVertex": 0,
+        "startVertex": 1,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 2
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 28,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": false,
+        "index32": false,
+        "foldVertex": true,
+        "foldInstance": true,
+        "offsetVertices": 2,
+        "baseVertex": 0,
+        "startVertex": 1,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 2
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 28,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": true,
+        "index32": false,
+        "foldVertex": false,
+        "foldInstance": false,
+        "offsetVertices": 2,
+        "baseVertex": 1,
+        "startVertex": 0,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 2
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    },
+    {
+      "spec": {
+        "positionStride": 28,
+        "colorStride": 24,
+        "instanceStride": 12,
+        "indexed": true,
+        "index32": false,
+        "foldVertex": true,
+        "foldInstance": true,
+        "offsetVertices": 2,
+        "baseVertex": 1,
+        "startVertex": 0,
+        "startIndex": 1,
+        "startInstance": 1,
+        "instances": 2
+      },
+      "images": [
+        {
+          "stage": "before-relocation",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        },
+        {
+          "stage": "after-relocation",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        },
+        {
+          "stage": "after-free-and-reuse",
+          "sha256": "326b14f1df6dcba224b5539501b2fd94b6be2d9898a858ba49dcd816108a8174",
+          "coloredPixels": 824
+        }
+      ],
+      "draws": 4,
+      "clampedDraws": 0
+    }
+  ],
+  "adapter": {
+    "vendor": "intel",
+    "architecture": "gen-12lp",
+    "device": "intel-r-iris-r-xe-graphics",
+    "description": "D3D12 driver version 32.0.101.7085"
+  },
+  "backend": "d3d12"
+}

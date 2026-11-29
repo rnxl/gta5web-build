@@ -38,8 +38,8 @@ async function prepare(){
 }
 function launch(){
   const q=new URLSearchParams(location.search);
-  for(const key of [...q.keys()]) if(!['low','cores','nocache','mode','map','fps','res','scale','newgame','profile','fixed','rscmb','iomb','diagnostics'].includes(key)) q.delete(key);
-  if(!q.has('profile'))try {q.set('profile',localStorage.getItem('gta5web-profile')||'balanced')}catch{}
+  for(const key of [...q.keys()]) if(!['low','cores','nocache','mode','map','fps','res','scale','newgame','profile','fixed','rscmb','iomb','diagnostics','muted'].includes(key)) q.delete(key);
+  if(!q.has('profile'))try {const savedProfile=localStorage.getItem('gta5web-profile');if(Object.hasOwn(StandalonePerformance.profiles,savedProfile))q.set('profile',savedProfile)}catch{}
   StandalonePerformance.configure(q,navigator);
   let saved='story';
   try { saved=localStorage.getItem('gta5web-mode')||'story'; } catch {}

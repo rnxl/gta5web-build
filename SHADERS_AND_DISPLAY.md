@@ -3,6 +3,11 @@
 The two missing `tiled_lightingMS` compute shaders are repaired. GitHub now has
 only `pre-release` and `release`, and `release` is the default branch.
 
+Later in this session, the player reported that restarting the PC resolved the
+whole-screen blackouts. The subsequent disappearing-map investigation and long
+browser traversal results are in [WORLD_STREAMING.md](WORLD_STREAMING.md).
+The earlier measurements below retain their original acceptance limits.
+
 **Physical-screen blackouts are a separate acceptance check.** During browser
 testing, the GPU recorder measured no near-black published images, but the
 player reported the entire PC display going black. That report takes precedence

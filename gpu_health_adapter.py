@@ -109,7 +109,11 @@ function copyBufferBytes(source,sourceOffset,destination,destinationOffset,size)
     gpu = once(gpu, "getEncoder().copyBufferToBuffer(s.gpu, s.base + (hasBox ? l : 0), d.gpu, d.base + dx, size & ~3);", "copyBufferBytes(s,hasBox?l:0,d,dx,size);")
     gpu = once(gpu, "catch (e) { logOnce('copyfail', 'copyTextureToTexture failed: ' + e.message); }", "catch (e) { standaloneGpuHealth.fault('texture-copy',e);logOnce('copyfail', 'copyTextureToTexture failed: ' + e.message); }")
     gpu = once(gpu, "catch (e) { logOnce('copyfail2', 'copyTextureToTexture (resource) failed: ' + e.message); }", "catch (e) { standaloneGpuHealth.fault('texture-copy',e);logOnce('copyfail2', 'copyTextureToTexture (resource) failed: ' + e.message); }")
-    gpu = once(gpu, "function queryStore(q, result, seq) {\n\trefreshViews();", "function queryStore(q, result, seq) {\n\tif(!q||q.retired)return;\n\trefreshViews(q.addr+16);")
+    # A reused query can have multiple readbacks outstanding. Completions on
+    # different buffers need not reach JS in issue order. Native GetData only
+    # accepts the current 32-bit End sequence; an older callback must not replace
+    # its result/done words. Equality also works when that counter wraps to zero.
+    gpu = once(gpu, "function queryStore(q, result, seq) {\n\trefreshViews();", "function queryStore(q, result, seq) {\n\tif(!q||q.retired||(seq>>>0)!==(q.seq>>>0))return;\n\trefreshViews(q.addr+16);")
     gpu = once(gpu, "if (occlusion.next >= occlusion.capacity) { logOnce('qfull', 'occlusion query set exhausted'); return; }", "if (occlusion.next >= occlusion.capacity) { q.exhausted=true;standaloneGpuHealth.fault('occlusion-capacity','Visibility query budget exceeded; treating unmeasured geometry as visible.',{severity:'warn',invalidate:false});logOnce('qfull', 'occlusion query set exhausted'); return; }")
     gpu = once(gpu, "\tq.slots = [];\n\tocclusion.active = q;", "\tq.slots = [];q.exhausted=false;\n\tocclusion.active = q;")
     gpu = once(gpu, "pendingResolve.push({ q, seq, slots: q.slots });", "pendingResolve.push({ q, seq, slots: q.slots, exhausted:!!q.exhausted });")

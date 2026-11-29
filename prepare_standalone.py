@@ -20,6 +20,8 @@ from shader_overrides import install_shader_overrides
 from ms_depth_shader_adapter import adapt_ms_depth_shaders
 from frame_capture_adapter import adapt_frame_capture
 from road_spawn_adapter import adapt_road_spawn
+from audio_adapter import adapt_page as adapt_audio_page
+from pipeline_warmup_adapter import adapt_pipeline_warmup
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -236,7 +238,7 @@ def install_runtime(output, build):
     workers['loader.js'], workers['game.js'] = native_workers(workers['loader.js'], (original / 'game.js').read_text(encoding='utf-8'), '/runtime/' + module_name)
     # Each adapter verifies its pinned source markers. Presentation runs last so
     # its frame transaction also covers the GPU health/resource safety changes.
-    workers['wgpu_worker.js'] = adapt_frame_capture(adapt_ms_depth_shaders(adapt_presentation(adapt_gpu_health(workers['wgpu_worker.js']))))
+    workers['wgpu_worker.js'] = adapt_frame_capture(adapt_ms_depth_shaders(adapt_presentation(adapt_pipeline_warmup(adapt_gpu_health(workers['wgpu_worker.js'])))))
     workers['io_worker.js'] = adapt_io(workers['io_worker.js'])
     workers['loader.js'] = adapt_loader(workers['loader.js'])
     workers['loader.js'], workers['game.js'] = scope_engine_channels(workers['loader.js'], workers['game.js'])
@@ -261,7 +263,7 @@ def install_runtime(output, build):
                      'files': [{'path': file.relative_to(output).as_posix(), 'bytes':file.stat().st_size,
                                 'sha256': hashlib.sha256(file.read_bytes()).hexdigest()} for file in repaired]}
     (output / 'runtime/shader-overrides.json').write_text(json.dumps(shader_report, indent=2), encoding='utf-8')
-    (output / 'play.html').write_text(scope_page_channels(adapt_page(build_page((output / 'source-page.html').read_text(encoding='utf-8')))), encoding='utf-8')
+    (output / 'play.html').write_text(scope_page_channels(adapt_audio_page(adapt_page(build_page((output / 'source-page.html').read_text(encoding='utf-8'))))), encoding='utf-8')
     (output / 'models.json').write_text(json.dumps(build_catalog(output / 'data'), separators=(',', ':')), encoding='utf-8')
 
 

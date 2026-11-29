@@ -27,7 +27,32 @@ test('texture descriptors fail clearly before unsupported or out-of-bounds GPU a
 });
 const installed=fs.existsSync('standalone/b/d045dd0637/wgpu_worker.js');
 test('adapted worker destroys retired queries and late completions cannot overwrite a reused native slot',{skip:!installed},async()=>{
-  const e=fixture();await e.api.initDevice({});e.api.createQuery(1,1,512);const q=e.api.queries.get(1);await e.api.destroy(1);assert.equal(e.api.queries.size,0);e.api.memoryBytes().fill(77,512,528);e.api.queryStore(q,99,7);assert.deepEqual([...e.api.memoryBytes().slice(512,528)],Array(16).fill(77));
+  const e=fixture();await e.api.initDevice({});e.api.createQuery(1,1,512);e.api.endQuery(1,7);const q=e.api.queries.get(1);await e.api.destroy(1);assert.equal(e.api.queries.size,0);e.api.memoryBytes().fill(77,512,528);e.api.queryStore(q,99,7);assert.deepEqual([...e.api.memoryBytes().slice(512,528)],Array(16).fill(77));
+});
+
+test('adapted worker ignores older occlusion readbacks that complete after the current issue',{skip:!installed},async()=>{
+  const e=fixture();await e.api.initDevice({});e.api.createQuery(1,1,512);const q=e.api.queries.get(1),words=new Int32Array(e.api.memoryBytes().buffer);
+  function readback(seq,value){
+    let finish;const ready=new Promise(resolve=>finish=resolve),data=new BigUint64Array(32);data[0]=value;
+    const res={layout:[{q,seq,slots:[0]},0,true],size:256,RU:132,MU:264,
+      map:{mapAsync:()=>ready,getMappedRange:()=>data.buffer,unmap(){},destroy(){}},rb:{destroy(){}}};
+    e.api.mapResolves(res);return finish;
+  }
+  e.api.endQuery(1,1);const finishOld=readback(1,0n);
+  e.api.endQuery(1,2);const finishCurrent=readback(2,1n);
+  finishCurrent();await new Promise(setImmediate);assert.equal(words[128],2);assert.equal(words[130],65536);
+  const completed=[...words.slice(128,132)];finishOld();await new Promise(setImmediate);
+  assert.deepEqual([...words.slice(128,132)],completed);assert.equal(e.api.health.snapshot().fatal,false);
+});
+
+test('adapted worker query completion uses 32-bit sequence equality across signed boundaries and wrap',{skip:!installed},async()=>{
+  const e=fixture();await e.api.initDevice({});e.api.createQuery(1,1,512);const q=e.api.queries.get(1),words=new Int32Array(e.api.memoryBytes().buffer);
+  for(const [i,seq] of [0x7fffffff,0x80000000,0xffffffff,0].entries()){
+    e.api.endQuery(1,seq);e.api.queryStore(q,BigInt(100+i),seq);
+    assert.equal(words[128]>>>0,seq);assert.equal(words[130],100+i);assert.equal(words[131],0);
+  }
+  const completed=[...words.slice(128,132)];e.api.queryStore(q,0n,0xffffffff);e.api.queryStore(q,0n,1);
+  assert.deepEqual([...words.slice(128,132)],completed);
 });
 test('adapted worker converts real device-loss event to a terminal explicit fault',{skip:!installed},async()=>{
   const e=fixture();await e.api.initDevice({});e.lost({reason:'unknown',message:'driver reset'});await new Promise(setImmediate);assert.equal(e.api.health.snapshot().fatal,true);assert.ok(e.sent.some(x=>x.name==='game-health-fixture'&&x.message.kind==='device-lost'));
@@ -36,10 +61,10 @@ test('adapted worker identifies WebIDL GPUOutOfMemoryError by interface construc
   const e=fixture();await e.api.initDevice({});e.listeners.uncapturederror({error:{constructor:{name:'GPUOutOfMemoryError'},message:'GPU allocation failed'}});assert.equal(e.api.health.snapshot().fatal,true);assert.equal(e.api.health.snapshot().lastFault.kind,'gpu-oom');
 });
 test('adapted worker releases native event queries after queue rejection instead of leaving an infinite wait',{skip:!installed},async()=>{
-  const e=fixture();await e.api.initDevice({});e.api.createQuery(1,0,512);e.failQueue();e.api.pendingEvents.push({q:e.api.queries.get(1),seq:9,time:0n});e.api.onSubmitted();await new Promise(setImmediate);const v=new Int32Array(e.api.memoryBytes().buffer);assert.equal(v[128],9);assert.equal(e.api.health.snapshot().fatal,true);
+  const e=fixture();await e.api.initDevice({});e.api.createQuery(1,0,512);e.failQueue();e.api.endQuery(1,9);e.api.onSubmitted();await new Promise(setImmediate);const v=new Int32Array(e.api.memoryBytes().buffer);assert.equal(v[128],9);assert.equal(e.api.health.snapshot().fatal,true);
 });
 test('adapted worker releases occlusion waits and destroys readback buffers when mapping fails',{skip:!installed},async()=>{
-  const e=fixture();await e.api.initDevice({});e.api.createQuery(1,1,512);let destroyed=0;
+  const e=fixture();await e.api.initDevice({});e.api.createQuery(1,1,512);e.api.endQuery(1,17);let destroyed=0;
   e.api.mapResolves({layout:[{q:e.api.queries.get(1),seq:17,slots:[0]},0,true],map:{mapAsync:()=>Promise.reject(Error('mapping lost')),destroy:()=>destroyed++},rb:{destroy:()=>destroyed++}});
   await new Promise(setImmediate);const v=new Int32Array(e.api.memoryBytes().buffer);assert.equal(v[128],17);assert.equal(v[130],65536);assert.equal(destroyed,2);assert.equal(e.api.health.snapshot().fatal,true);
 });

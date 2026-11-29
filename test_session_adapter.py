@@ -12,6 +12,8 @@ from presentation_adapter import adapt_presentation
 from ms_depth_shader_adapter import adapt_ms_depth_shaders
 from frame_capture_adapter import adapt_frame_capture
 from road_spawn_adapter import adapt_road_spawn
+from audio_adapter import adapt_page as adapt_audio_page
+from pipeline_warmup_adapter import adapt_pipeline_warmup
 from session_adapter import scope_engine_channels, scope_page_channels, scope_worker_channels
 
 
@@ -28,7 +30,7 @@ class SessionAndIntegrationTests(unittest.TestCase):
         names = ['loader.js', 'wgpu_worker.js', 'io_worker.js']
         workers = adapt_workers(*[(self.original / n).read_text(encoding='utf-8') for n in names])
         workers['loader.js'], glue = native_workers(workers['loader.js'], (self.original / 'game.js').read_text(encoding='utf-8'))
-        gpu = scope_worker_channels(adapt_frame_capture(adapt_ms_depth_shaders(adapt_presentation(adapt_gpu_health(workers['wgpu_worker.js'])))))
+        gpu = scope_worker_channels(adapt_frame_capture(adapt_ms_depth_shaders(adapt_presentation(adapt_pipeline_warmup(adapt_gpu_health(workers['wgpu_worker.js']))))))
         io = scope_worker_channels(adapt_io(workers['io_worker.js']))
         loader, glue = scope_engine_channels(adapt_loader(workers['loader.js']), glue)
         for worker in [gpu, io]:
@@ -44,7 +46,7 @@ class SessionAndIntegrationTests(unittest.TestCase):
         self.assertIn('StandaloneIO.exactRange', io)
 
     def test_page_unload_cannot_close_another_session_io_worker(self):
-        page = scope_page_channels(adapt_page(build_page((self.root / 'source-page.html').read_text(encoding='utf-8'))))
+        page = scope_page_channels(adapt_audio_page(adapt_page(build_page((self.root / 'source-page.html').read_text(encoding='utf-8')))))
         self.assertIn("new BroadcastChannel('game-io'+'-'+window.StandaloneSession).postMessage('close')", page)
         self.assertIn("new BroadcastChannel(name+'-'+window.StandaloneSession).onmessage", page)
         self.assertNotRegex(page, r"new BroadcastChannel\('game-(progress|io|fps|log|debug)'\)")
@@ -60,10 +62,10 @@ class SessionAndIntegrationTests(unittest.TestCase):
         names = ['loader.js', 'wgpu_worker.js', 'io_worker.js']
         workers = adapt_workers(*[(self.original / n).read_text(encoding='utf-8') for n in names])
         workers['loader.js'], workers['game.js'] = native_workers(workers['loader.js'], (self.original / 'game.js').read_text(encoding='utf-8'), '/runtime/'+report['module_file'])
-        workers['wgpu_worker.js'] = scope_worker_channels(adapt_frame_capture(adapt_ms_depth_shaders(adapt_presentation(adapt_gpu_health(workers['wgpu_worker.js'])))))
+        workers['wgpu_worker.js'] = scope_worker_channels(adapt_frame_capture(adapt_ms_depth_shaders(adapt_presentation(adapt_pipeline_warmup(adapt_gpu_health(workers['wgpu_worker.js']))))))
         workers['io_worker.js'] = scope_worker_channels(adapt_io(workers['io_worker.js']))
         workers['loader.js'], workers['game.js'] = scope_engine_channels(adapt_loader(workers['loader.js']), workers['game.js'])
-        page = scope_page_channels(adapt_page(build_page((self.root / 'source-page.html').read_text(encoding='utf-8'))))
+        page = scope_page_channels(adapt_audio_page(adapt_page(build_page((self.root / 'source-page.html').read_text(encoding='utf-8')))))
         outputs = {self.root/'runtime'/n:text for n,text in workers.items()}
         outputs[self.root/'play.html'] = page
         for source in (Path(__file__).parent/'static-runtime').iterdir():

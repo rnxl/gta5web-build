@@ -61,6 +61,32 @@ if(typeof importScripts==='function')importScripts('/script-globals.js','/story-
         if(op===1){ // Offline story wallets; native stat readback confirms writes.
           const n=cash();if(n!==3)throw Error('Story money stats are not ready.');
           if(value)Atomics.or(w,7,1);else Atomics.and(w,7,~1);finish(n);
+        }else if(op===14){
+          // Opt-in diagnostic AI driving. This schedules the engine's real
+          // vehicle task/pathfinding; it does not teleport or replace physics.
+          const ped=player();if(!ped)throw Error('The player is not ready yet.');
+          if(typeof ex.trainer_vehicle_ped_is_in!=='function'||typeof ex.trainer_drive_long_range!=='function')throw Error('Diagnostic driving natives are unavailable in this engine build.');
+          const vehicle=ex.trainer_vehicle_ped_is_in(ped,0);
+          if(!vehicle)throw Error('Enter a vehicle before starting a diagnostic route.');
+          const target=[0,8,16].map(n=>view.getFloat64(block+1152+n,true));
+          const speed=view.getFloat64(block+1176,true);
+          if(!target.every(n=>Number.isFinite(n)&&Math.abs(n)<=100000)||!Number.isFinite(speed)||speed<=0||speed>50)throw Error('Invalid diagnostic route target or speed.');
+          // Separate padded native scratch from the f64 command payload and
+          // position telemetry (+1024), road node (+768) and stats mailboxes.
+          const targetPtr=BigInt(block+1216);setVector(targetPtr,target);
+          ex.trainer_drive_long_range(ped,vehicle,targetPtr,speed,786603,20);
+          finish(vehicle);
+        }else if(op===15){
+          const ped=player();if(!ped)throw Error('The player is not ready yet.');
+          if(typeof ex.trainer_clear_ped_tasks!=='function')throw Error('Diagnostic task cancellation is unavailable in this engine build.');
+          ex.trainer_clear_ped_tasks(ped);finish(ped);
+        }else if(op===16){
+          const ped=player();if(!ped)throw Error('The player is not ready yet.');
+          if(typeof ex.trainer_set_heading!=='function'||typeof ex.trainer_vehicle_ped_is_in!=='function')throw Error('Diagnostic heading natives are unavailable in this engine build.');
+          const heading=view.getFloat64(block+1184,true);
+          if(!Number.isFinite(heading))throw Error('Invalid diagnostic heading.');
+          const entity=ex.trainer_vehicle_ped_is_in(ped,0)||ped;
+          ex.trainer_set_heading(entity,((heading%360)+360)%360);finish(entity);
         }else if(op===13){
           const ped=player();if(!ped)throw Error('The player is not ready yet.');
           ex.trainer_coords(ptr,ped,1);const position=vector(ptr);

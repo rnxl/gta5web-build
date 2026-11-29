@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "status": "Confirmed offline query-completion defect; source adapter fixed and regression checks passed.",
+  "map_void_causality": "Unproven. Do not interpret this report as a map fix.",
+  "source_engine_sha256": "c6445914eec76d7c63fe3893ce8e319a9af623a52cb0862cb30989274d4b26c9",
+  "native_evidence": [
+    {
+      "index": 533,
+      "name": "wasm_null_d3d::NullContext::End(ID3D11Asynchronous*)",
+      "body_file_offset": 1471672,
+      "body_byte_length": 425,
+      "body_sha256": "7d52eee6ec5226a977baa892ff5f56a63944c7c102bd8b1ff7fa12d517ebe6eb"
+    },
+    {
+      "index": 534,
+      "name": "wasm_null_d3d::NullContext::GetData(ID3D11Asynchronous*, void*, unsigned int, unsigned int)",
+      "body_file_offset": 1472099,
+      "body_byte_length": 716,
+      "body_sha256": "daee2205f5ab5f9f09ad87ac555974fdf36b0dc85e4bbb5deace465ed73dfa5b"
+    },
+    {
+      "index": 10704,
+      "name": "rage::grcDevice::GetOcclusionQueryData(IUnknown*, unsigned int&)",
+      "body_file_offset": 5623708,
+      "body_byte_length": 77,
+      "body_sha256": "50971ed233fe8fe5ed9288a5f24683dfd0d20883e2c50c89c466acba7cf6ac8e"
+    },
+    {
+      "index": 46786,
+      "name": "OcclusionQueries::OQAllocate()",
+      "body_file_offset": 23870509,
+      "body_byte_length": 154,
+      "body_sha256": "8594e4826eec8b2532202c320ec0d5792a9f42cd7daad2ba19031554c5f651b2"
+    },
+    {
+      "index": 46789,
+      "name": "OcclusionQueries::OQGetQueryResult(unsigned int)",
+      "body_file_offset": 23871179,
+      "body_byte_length": 29,
+      "body_sha256": "d3897eccb01481fb53f43ac8b693f22cbed8ea4c725d8aa282d73a9c4e5bc8dd"
+    }
+  ],
+  "confirmed_defect": {
+    "source": "gpu_health_adapter.py adapts pinned worker queryStore",
+    "before": "A live query accepted an older asynchronous completion after a newer issue had already completed, replacing both its result and completion sequence.",
+    "before_fixture_trace": {
+      "latest_issued_seq": 2,
+      "new_completion": {
+        "done": 2,
+        "lo": 65536,
+        "hi": 0
+      },
+      "after_late_old_completion": {
+        "done": 1,
+        "lo": 0,
+        "hi": 0
+      }
+    },
+    "fix": "Ignore completion when q is missing/retired or (seq>>>0)!==(q.seq>>>0). Compare equality of32-bit representations; do not assume ordering across wrap.",
+    "native_contract": "NullContext::End533 increments the query issue sequence. NullContext::GetData534 returns pending unless shared completion equals that current sequence, then reads its result."
+  },
+  "verification": {
+    "command": "node --test test_gpu_health.cjs",
+    "execution": "Node VM of the actual source-generated worker, with a controlled fake WebGPU device; no native GPU or browser was started.",
+    "tests": 20,
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "focused_checks": [
+      "Complete current occlusion readback first, then older readback: current result and done words remain unchanged.",
+      "Accept current sequences0x7fffffff,0x80000000,0xffffffff,0 across signed boundary and wrap; reject older/future nonmatching completion.",
+      "Destroyed query rejects a matching-sequence completion, preserving a reused native slot.",
+      "Current event completion still wakes native waiter on queue rejection.",
+      "Current occlusion completion still wakes native waiter on map rejection."
+    ]
+  },
+  "related_findings": {
+    "empty_query": "A query with no recorded GPU sample slots returns zero. This is correct for a genuinely empty query; no blanket fail-open change made.",
+    "hardware_query_scope": "Direct OQAllocate46786 callers found in reticule, object/fragment, vehicle, ped draw handlers and script tracked-point paths. No building/terrain caller found in this bounded direct-call scan.",
+    "static_world_culling": "COcclusion has a separate software rasterization path; no evidence here establishes the query defect as the cause of the whole map disappearing."
+  },
+  "files_changed": [
+    "gpu_health_adapter.py",
+    "test_gpu_health.cjs"
+  ],
+  "generated_standalone_changed": false
+}

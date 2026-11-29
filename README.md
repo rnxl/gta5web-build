@@ -31,6 +31,8 @@ stalled at engine startup. A playable session has not been verified. See
 The online launcher opens the low-memory preset with two engine cores and
 persistent cache disabled. This favors startup reliability over visual quality.
 Use `Launch-Online.cmd --profile standard` to use the site's automatic settings.
+The first launch streams hundreds of megabytes of game data and can take several
+minutes on a slow upstream connection. Keep the server open while it loads.
 
 For the archived snapshot or the missing-files setup page:
 

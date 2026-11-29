@@ -35,3 +35,16 @@ npx wrangler pages deploy pages-dist --project-name gta2web --branch pre-release
 Never commit Cloudflare or GitHub credentials. GitHub source publication and a successful
 Pages deployment are distinct checks; confirm the production URL, isolation headers,
 byte ranges, WASM compilation and muted gameplay after deployment.
+
+The public build repository also has a manual `Upload verified Pages assets` workflow
+for transfers that exceed the managed build timeout or are slow on a local connection.
+It uses a standard public GitHub runner, verifies the pinned package and uploads batches
+of at most 2 GiB / 256 files. Each completed batch is registered independently so a retry
+can reuse completed uploads. The generated game package is never stored as an Actions artifact.
+
+The owner supplies a short-lived project asset upload JWT as the encrypted Actions secret
+`CF_PAGES_UPLOAD_JWT`, obtained from Cloudflare's project `upload-token` endpoint. The
+workflow uses that same narrow token for Wrangler's API-client authentication; it needs
+no account API token or OAuth refresh credential. Delete the temporary secret afterward.
+If it expires, replace it and dispatch the workflow again. Uploading assets alone does
+not publish the website: finish with the authenticated local `pages deploy` command above.

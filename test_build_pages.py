@@ -67,6 +67,21 @@ class PagesPackagingTests(unittest.TestCase):
             build_pages.package(self.source, self.output)
         self.assertEqual((self.output / 'keep').read_text(), 'keep')
 
+    def test_large_data_archive_has_an_exact_small_header_sidecar(self):
+        archive = self.source / 'data/header.rpf'
+        original = bytes(range(256)) * 4097
+        archive.write_bytes(original)
+        records = json.loads((self.source / 'file-integrity.json').read_text())
+        records.append({'path': '/data/header.rpf', 'bytes': len(original), 'sha256': hashlib.sha256(original).hexdigest()})
+        self.write('file-integrity.json', json.dumps(records))
+        with patch.object(build_pages, 'BASE', self.base):
+            build_pages.package(self.source, self.output, chunk_bytes=65536)
+        record = json.loads((self.output / 'pages-files.json').read_text())['files']['/data/header.rpf']
+        prefix = (self.output / '_game/heads' / (record['head']['sha256'] + '.bin')).read_bytes()
+        self.assertEqual(prefix, original[:65536])
+        self.assertEqual(record['head']['bytes'], 65536)
+        self.assertEqual(archive.read_bytes(), original)
+
     def test_service_worker_adaptation_requires_both_verified_transport_markers(self):
         with self.assertRaisesRegex(ValueError, 'marker changed'):
             build_pages.adapt_service_worker('unknown worker')

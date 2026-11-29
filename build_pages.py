@@ -35,6 +35,23 @@ def content_type(name):
     return mimetypes.guess_type(name)[0] or 'application/octet-stream'
 
 
+def prefix_for(source, output, size, chunk_bytes):
+    # Archive mounting reads many tiny headers. Pages cannot serve ranges, so
+    # publish a small prefix rather than downloading 20 MiB for each header.
+    if size <= 1048576 or chunk_bytes < 65536:
+        return None
+    with source.open('rb') as handle:
+        prefix = handle.read(65536)
+    if len(prefix) != 65536:
+        raise ValueError('Truncated source while packaging archive header')
+    sha = hashlib.sha256(prefix).hexdigest()
+    target = output / '_game/heads' / (sha + '.bin')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.exists():
+        target.write_bytes(prefix)
+    return {'bytes': len(prefix), 'sha256': sha}
+
+
 def adapt_service_worker(source):
     markers = {'fetcher:fetch,': 'fetcher:standalonePagesFetch,',
                'fetch(e.request).then(isolated)': 'standalonePagesFetch(e.request).then(isolated)'}
@@ -117,6 +134,10 @@ def package(source, output, chunk_bytes=CHUNK_BYTES):
             raise ValueError('Source integrity check failed: ' + name)
         if name == 'runtime/' + native['module_file'] and sha != native['output_sha256']:
             raise ValueError('Derived WASM integrity check failed')
+        if name.startswith('data/'):
+            prefix = prefix_for(path, output, size, chunk_bytes)
+            if prefix:
+                manifest['files']['/' + quote(name, safe='/')]['head'] = prefix
         if number % 1000 == 0:
             print('Pages packaging: %d/%d input files' % (number, len(paths)), flush=True)
     (output / 'pages-files.json').write_text(json.dumps(manifest, separators=(',', ':')))
@@ -133,7 +154,7 @@ def package(source, output, chunk_bytes=CHUNK_BYTES):
     index.unlink()
     index.write_text(text.replace(marker, marker+"\n  if(!q.has('muted'))q.set('muted','1');"), encoding='utf-8')
     headers = (source / '_headers').read_text(encoding='utf-8')
-    headers += '\n/_game/chunks/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/standalone-sw.js\n  Cache-Control: no-cache\n\n/pages-files.json\n  Cache-Control: no-cache\n'
+    headers += '\n/_game/chunks/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/_game/heads/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/standalone-sw.js\n  Cache-Control: no-cache\n\n/pages-files.json\n  Cache-Control: no-cache\n'
     (output / '_headers').write_text(headers, encoding='utf-8')
     # A real 404 prevents the Pages SPA fallback from returning HTML as game data.
     (output / '404.html').write_text('<!doctype html><title>File unavailable</title><h1>File unavailable</h1>')
@@ -143,6 +164,7 @@ def package(source, output, chunk_bytes=CHUNK_BYTES):
     result = {'build': state['build'], 'inputFiles': len(paths), 'outputFiles': len(assets),
         'inputBytes': total_bytes, 'chunkedFiles': sum(not file.get('direct') for file in manifest['files'].values()),
         'rangeFiles': len(manifest['files']),
+        'headerFiles': sum('head' in file for file in manifest['files'].values()),
         'outputBytes': sum(p.stat().st_size for p in assets), 'largestFileBytes': max(p.stat().st_size for p in assets),
         'defaultMuted': True, 'foreignAssetOrigin': None}
     print(json.dumps(result, indent=2), flush=True)

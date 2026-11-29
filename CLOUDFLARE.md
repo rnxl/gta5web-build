@@ -18,6 +18,8 @@ for Range requests, so the browser verifies bounded chunks and constructs exact 
 responses itself. A 40 MiB LRU cache and at most two concurrent transfers reuse nearby
 reads without retaining entire archives. Hosts with native range support fetch only
 the requested bytes. Small data files receive the same verified range adaptation.
+Files larger than 1 MiB also have a verified 64 KiB prefix. Small archive-header reads
+use those prefixes so mounting archives does not download a whole 20 MiB chunk.
 All runtime asset requests stay on the Pages origin. There is no asset proxy or R2 bill.
 
 The deployed launcher defaults to muted audio. The ordinary local build and the 512 MiB

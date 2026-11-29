@@ -131,3 +131,22 @@ test('parallel whole-file reads keep at most two network transfers active',async
     (await read('http://test.local/runtime/game.wasm',{headers:{Range:`bytes=${at}-${at}`}})).text())),['a','e','i','m']);
   assert.equal(peak,2);
 });
+
+test('small archive-header reads use the verified prefix instead of a large chunk',async()=>{
+  const e=fixture({wholeFiles:true}),file=e.manifest.files['/runtime/game.wasm'];
+  file.head={bytes:4,sha256:file.chunks[0]};
+  e.blobs.set('/_game/heads/'+file.head.sha256+'.bin',e.data.subarray(0,4));
+  const response=await e.read('http://test.local/runtime/game.wasm',{headers:{Range:'bytes=1-2'}});
+  assert.equal(response.headers.get('Content-Range'),'bytes 1-2/14');assert.equal(await response.text(),'bc');
+  assert.equal(e.requests.filter(r=>r.path.includes('/chunks/')).length,0);
+  assert.equal(e.requests.filter(r=>r.path.includes('/heads/')).length,1);
+  assert.equal(await(await e.read('http://test.local/runtime/game.wasm',{headers:{Range:'bytes=2-5'}})).text(),'cdef');
+});
+
+test('invalid or corrupt archive prefixes fail before game bytes are returned',async()=>{
+  const e=fixture({wholeFiles:true}),file=e.manifest.files['/runtime/game.wasm'];
+  file.head={bytes:4,sha256:file.chunks[0]};
+  e.blobs.set('/_game/heads/'+file.head.sha256+'.bin',Buffer.from('xxxx'));
+  await assert.rejects((await e.read('http://test.local/runtime/game.wasm',{headers:{Range:'bytes=0-1'}})).arrayBuffer(),/integrity mismatch/);
+  file.head.bytes=999;assert.throws(()=>validate(e.manifest),/Invalid Pages file entry/);
+});

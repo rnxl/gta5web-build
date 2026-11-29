@@ -14,7 +14,9 @@
         !Array.isArray(file.chunks)||file.chunks.length!==Math.ceil(file.size/file.chunkBytes)||
         !file.chunks.every(hash=>typeof hash==='string'&&/^[a-f0-9]{64}$/.test(hash))||
         typeof file.type!=='string'||/[\r\n]/.test(file.type)||!/^[a-f0-9]{64}$/.test(file.sha256)||
-        file.direct!==undefined&&(file.direct!==true||file.size>file.chunkBytes||file.chunks[0]!==file.sha256))throw Error('Invalid Pages file entry: '+name);
+        file.direct!==undefined&&(file.direct!==true||file.size>file.chunkBytes||file.chunks[0]!==file.sha256)||
+        file.head!==undefined&&(!Number.isSafeInteger(file.head?.bytes)||file.head.bytes<=0||file.head.bytes>Math.min(1048576,file.size,file.chunkBytes)||
+          !/^[a-f0-9]{64}$/.test(file.head.sha256)))throw Error('Invalid Pages file entry: '+name);
     }
     return manifest;
   }
@@ -117,14 +119,16 @@
       request.signal.addEventListener('abort',relayAbort,{once:true});
       if(request.signal.aborted)relayAbort();
       let position=range.start;
+      const useHead=file.head&&range.end<file.head.bytes;
       const body=new ReadableStream({
         async pull(controller){
           try{
-            const index=Math.floor(position/file.chunkBytes),base=index*file.chunkBytes;
-            const chunkSize=Math.min(file.chunkBytes,file.size-base),last=Math.min(range.end,base+chunkSize-1);
+            const index=useHead?0:Math.floor(position/file.chunkBytes),base=useHead?0:index*file.chunkBytes;
+            const chunkSize=useHead?file.head.bytes:Math.min(file.chunkBytes,file.size-base),last=Math.min(range.end,base+chunkSize-1);
             const first=position-base,final=last-base;
-            const source=new URL(file.direct?url.pathname:'/_game/chunks/'+file.chunks[index]+'.bin',origin);
-            const bytes=await chunkRange(source.href,first,final,chunkSize,file.chunks[index],abort.signal);
+            const hash=useHead?file.head.sha256:file.chunks[index];
+            const source=new URL(useHead?'/_game/heads/'+hash+'.bin':file.direct?url.pathname:'/_game/chunks/'+hash+'.bin',origin);
+            const bytes=await chunkRange(source.href,first,final,chunkSize,hash,abort.signal);
             if(abort.signal.aborted)throw abort.signal.reason;
             controller.enqueue(bytes);position=last+1;
             if(position>range.end){request.signal.removeEventListener('abort',relayAbort);controller.close()}

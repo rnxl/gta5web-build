@@ -7,7 +7,8 @@
     let ready=false,pending=false,hadLock=false,wheel=0,escapeTimer=0,lockTimer=0;
     const locked=()=>doc.pointerLockElement===canvas;
     const focused=()=>doc.hasFocus()&&doc.visibilityState!=='hidden';
-    const interactive=target=>target!==canvas&&!!target?.closest?.('button,a,input,select,textarea,[contenteditable=true]');
+    let menuOpen=false,commandBusy=false,suppressPause=false;
+    const interactive=target=>menuOpen||target!==canvas&&!!target?.closest?.('button,a,input,select,textarea,[contenteditable=true]');
     canvas.tabIndex=0;
     function status(message=''){
       canvas.dataset.mouseLocked=String(locked());
@@ -85,7 +86,8 @@
       const active=locked(),was=hadLock;
       hadLock=active;release();
       Atomics.store(w,LOCKED,active?1:0);Atomics.store(w,FOCUS,ready&&focused()?1:0);
-      if(was&&!active&&focused())pulseEscape();
+      if(was&&!active&&focused()&&!suppressPause)pulseEscape();
+      suppressPause=false;
       finishLock();trace('pointer lock '+(active?'on':'off'));
     });
     doc.addEventListener('pointerlockerror',()=>{if(pending&&!locked())finishLock('Mouse capture was blocked. Click the game in a separate Chrome or Edge tab.')});
@@ -108,7 +110,38 @@
       e.preventDefault();wheel+=-e.deltaY/(e.deltaMode===0?100:e.deltaMode===1?3:1);
       const n=Math.trunc(wheel);if(n){wheel-=n;Atomics.add(w,DZ,n)}
     },{passive:false});
-    const api={capture,release,setReady(value){ready=!!value;Atomics.store(w,FOCUS,ready&&focused()?1:0);status()},locked};
+    const delay=ms=>new Promise(resolve=>win.setTimeout(resolve,ms));
+    async function sendCheat(code){
+      if(!ready)throw new Error('Wait for the game to finish loading.');
+      if(commandBusy)throw new Error('A game command is still being entered.');
+      if(!/^[A-Z]{3,24}$/.test(code))throw new Error('Invalid game cheat code.');
+      commandBusy=true;
+      try{
+        release();canvas.focus({preventScroll:true});Atomics.store(w,FOCUS,1);
+        const tap=async key=>{
+          if(!focused())throw new Error('Game lost focus; command cancelled.');
+          if(key===(vk.Enter||13)){
+            const head=Atomics.load(w,HEAD);
+            if(((head-Atomics.load(w,TAIL))>>>0)>=64)throw new Error('The game text queue is busy. Try again.');
+            chars[head&63]=13;Atomics.store(w,HEAD,(head+1)|0);
+          }
+          Atomics.store(keys,key,0x80);await delay(140);Atomics.store(keys,key,0);await delay(140);
+          if(!focused())throw new Error('Game lost focus; command cancelled.');
+        };
+        await tap(vk.Backquote||192);
+        for(const char of code){
+          const head=Atomics.load(w,HEAD),tail=Atomics.load(w,TAIL),key=char.charCodeAt(0);
+          if(((head-tail)>>>0)>=64)throw new Error('The game text queue is busy. Try again.');
+          // Native cheat entry polls physical keys as well as the text ring.
+          // Pace every press/release so repeated letters survive engine frames.
+          Atomics.store(keys,key,0x80);chars[head&63]=key;Atomics.store(w,HEAD,(head+1)|0);
+          await delay(140);Atomics.store(keys,key,0);await delay(140);
+          if(!focused())throw new Error('Game lost focus; command cancelled.');
+        }
+        await tap(vk.Enter||13);
+      }finally{for(const char of code)Atomics.store(keys,char.charCodeAt(0),0);Atomics.store(keys,vk.Backquote||192,0);Atomics.store(keys,vk.Enter||13,0);commandBusy=false}
+    }
+    const api={capture,release,sendCheat,setMenuOpen(value){menuOpen=!!value;release();if(menuOpen&&locked()){suppressPause=true;doc.exitPointerLock()}},setReady(value){ready=!!value;Atomics.store(w,FOCUS,ready&&focused()?1:0);status()},locked};
     status();return api;
   }
   const api={install,controller:null};

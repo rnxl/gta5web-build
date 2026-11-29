@@ -56,8 +56,11 @@ async function batch(request,url){
       total+=Math.max(0,Math.min(size,b+1)-a);
     }
     if(total>MAX_BATCH) return new Response('Batch exceeds 64 MiB',{status:413});
-    const chunks=[];
-    for(const [name,a,b] of runs) chunks.push(await readRange(name,a,b,m));
+    const chunks=new Array(runs.length);let next=0;
+    // Bounded parallel reads retain request order without serializing disk I/O.
+    await Promise.all(Array.from({length:Math.min(6,runs.length)},async()=>{
+      for(;;){const i=next++;if(i>=runs.length)return;const [name,a,b]=runs[i];chunks[i]=await readRange(name,a,b,m)}
+    }));
     const body=new Uint8Array(total); let offset=0;
     for(const chunk of chunks){body.set(chunk,offset);offset+=chunk.length}
     const headers={'Content-Type':'application/octet-stream','X-Run-Lengths':chunks.map(c=>c.length).join(',')};

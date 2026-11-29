@@ -64,6 +64,19 @@ embedded preview rejects capture. Native PC key codes, mouse-button ordering,
 relative mouse movement and wheel input go to the engine. Held controls are
 cleared on focus loss. The upstream XMR donation prompt is removed.
 
+**Mod menu**, or **Insert**, opens Browser Trainer with single-player cheat
+commands and Balanced / Smooth / Quality profiles. The renderer briefly holds
+incomplete shader frames and the batch adapter reads local ranges in parallel.
+**Skip intro · Free Roam** loads the city without missions. Story continuation
+after Prologue and a full YimMenu port remain unresolved; details are in
+[MODS.md](MODS.md).
+
+To update an already downloaded package without downloading its assets again:
+
+```powershell
+.\runtime\python.exe prepare_standalone.py --refresh-runtime
+```
+
 Alternatively deploy the completed folder at the root of any HTTPS static
 host that supports byte ranges and the `application/wasm` MIME type. `_headers`
 supplies isolation headers for compatible static hosts. The browser service
@@ -91,8 +104,9 @@ computer has no internet connection.
   need to implement POST APIs or gzip batch generation.
 - Foreign-origin fetch requests are rejected. The adapter's local diagnostic
   endpoint is `/standalone-status.json`.
-- The launcher defaults to the low-memory profile, two engine cores and no
-  duplicate persistent asset cache. Save data still uses the build's IndexedDB
+- The launcher defaults to Balanced with low graphics, a fixed render buffer,
+  up to four engine cores and no duplicate persistent asset cache. Smaller-memory
+  devices keep two cores and a 512 MB resource budget. Save data uses IndexedDB
   userdata implementation.
 
 Multiplayer requires a separate network service and is disabled in this
@@ -103,7 +117,7 @@ source or compile a different GTA executable.
 
 ```powershell
 .\runtime\python.exe -m unittest -q test_prepare_standalone.py test_verify_standalone.py
-node --test test_game_controls.cjs test_standalone.cjs test_static_host.cjs
+node --test test_game_controls.cjs test_game_performance.cjs test_standalone.cjs test_static_host.cjs
 ```
 
 The tests exercise native input forwarding, capture lifecycle and failure,
@@ -146,3 +160,20 @@ browser automation could read the existing Chromium window but keyboard
 navigation did not take effect. Full mission progression, vehicles, save/load,
 the GTA VI test map and subjective audio were not separately exercised.
 Multiplayer is disabled.
+
+## November 29 performance and trainer follow-up
+
+All **56 checks** passed: 44 Node input, presentation, profile, I/O and HTTP
+tests, plus 12 Python checks. A real browser exercised the explicit Free Roam
+bypass, native five-minute invincibility, a Comet spawn, vehicle entry and a
+short drive. The shader-frame hold counter increased from 139 before entering
+the vehicle to 176 after driving. These counters include startup; they do not
+measure eliminated black frames or an FPS improvement.
+
+The tested profile was Smooth at 960×540 with a 30 FPS target, four engine
+cores and a 768 MB resource budget. There was no continuous frame capture or
+before/after performance benchmark. Full YimMenu compatibility and Story
+continuation after Prologue remain unresolved. See
+[the report](verification/performance-mods-result.json),
+[the native spawn capture](verification/trainer-comet.jpg), and
+[the trainer menu](verification/trainer-menu.jpg).

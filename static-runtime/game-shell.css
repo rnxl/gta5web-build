@@ -5,3 +5,16 @@
 #mouse-capture-hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:85vw;padding:8px 12px;border-radius:4px;background:rgba(0,0,0,.78);color:white;font:13px/1.5 system-ui,sans-serif;z-index:20;pointer-events:none;text-align:center}
 .game-mouse-locked #game-mode-bar,.game-mouse-locked #mouse-capture-hint{display:none}
 #canvas:focus{outline:none}
+#game-mode-bar button{font:inherit;padding:7px 10px;color:#ddd;background:transparent;border:0;border-radius:3px;cursor:pointer;white-space:nowrap}
+#game-mode-bar button:hover{background:#ffffff24}
+#game-mode-bar{max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center}
+.trainer-open #game-mode-bar{display:none}
+#trainer-panel{position:fixed;inset:12px auto auto 12px;width:min(470px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;z-index:40;background:#14171bf5;color:#f3f5f7;border:1px solid #485365;border-radius:8px;font:14px/1.45 system-ui;box-shadow:0 14px 60px #0009}
+#trainer-panel[hidden]{display:none}
+#trainer-panel header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid #ffffff18}
+#trainer-panel strong{font-size:18px}#trainer-panel small{display:block;color:#a6b3c7;margin-top:2px}
+#trainer-panel button{font:inherit;background:#252e3c;color:#f3f5f7;border:1px solid #485365;border-radius:4px;padding:9px 12px;cursor:pointer;text-align:left}
+#trainer-panel button:hover{background:#35455b}#trainer-panel button:disabled{opacity:.45;cursor:wait}#trainer-panel button:focus-visible{outline:2px solid #91bfff}
+#trainer-tabs{display:flex;flex-wrap:wrap;gap:5px;padding:12px}#trainer-tabs button{padding:6px 9px}#trainer-tabs button[aria-pressed=true]{background:#315483;border-color:#80b6ff}
+#trainer-content{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 12px 12px}#trainer-content p{grid-column:1/-1;margin:5px 0;color:#bac7da}
+#trainer-status{padding:12px;margin:0;border-top:1px solid #ffffff18;color:#c4d2e5}#trainer-panel footer{font-size:12px;color:#8fa0b8;padding:0 12px 12px}

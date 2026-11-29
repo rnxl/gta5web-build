@@ -10,6 +10,7 @@
 <p>The engine and game assets run from this package. No connection to playgta5.com or Python proxy is used during play.</p>
 <p id="status" role="status">Checking the package…</p>
 <p>WebGPU and hardware acceleration are required. Serve this folder at the root of a localhost or HTTPS static site. For local use, run <code>Start-Static.cmd</code>.</p>
+<script src="/game-performance.js"></script>
 <script type="module">
 const status=document.getElementById('status');
 async function prepare(){
@@ -30,10 +31,9 @@ async function prepare(){
 }
 function launch(){
   const q=new URLSearchParams(location.search);
-  for(const key of [...q.keys()]) if(!['low','cores','nocache','mode','map','fps','res','scale','newgame'].includes(key)) q.delete(key);
-  if(!q.has('low')) q.set('low','1');
-  if(!q.has('cores')) q.set('cores','2');
-  if(!q.has('nocache')) q.set('nocache','1');
+  for(const key of [...q.keys()]) if(!['low','cores','nocache','mode','map','fps','res','scale','newgame','profile','fixed','rscmb'].includes(key)) q.delete(key);
+  if(!q.has('profile'))try {q.set('profile',localStorage.getItem('gta5web-profile')||'balanced')}catch{}
+  StandalonePerformance.configure(q,navigator);
   let saved='story';
   try { saved=localStorage.getItem('gta5web-mode')||'story'; } catch {}
   if(!['story','sandbox'].includes(q.get('mode'))) q.set('mode',['story','sandbox'].includes(saved)?saved:'story');

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from prepare_standalone import Snapshot, build_page
+from prepare_standalone import Snapshot, build_page, adapt_workers
 
 
 class Response(io.BytesIO):
@@ -16,6 +16,23 @@ class Response(io.BytesIO):
 
 
 class DownloadTests(unittest.TestCase):
+    def test_worker_patches_require_all_known_markers(self):
+        with self.assertRaisesRegex(ValueError, 'Pinned runtime changed'):
+            adapt_workers('changed upstream worker', '', '')
+
+    def test_runtime_adaptation_preserves_the_pinned_source_workers(self):
+        root = Path(__file__).parent / 'standalone'
+        if not (root / 'source-lock.json').exists():
+            self.skipTest('Pinned runtime not installed')
+        build = json.loads((root / 'source-lock.json').read_text())['build']
+        source = root / 'b' / build
+        names = ['loader.js', 'wgpu_worker.js', 'io_worker.js']
+        original = [(source / name).read_bytes() for name in names]
+        patched = adapt_workers(*[text.decode() for text in original])
+        self.assertIn('standalonePresentation.accept(pendingSkips, pipelinesPending', patched['wgpu_worker.js'])
+        self.assertIn("new Worker('/runtime/io_worker.js')", patched['loader.js'])
+        self.assertEqual(original, [(source / name).read_bytes() for name in names])
+
     def test_direct_wasm_is_hashed_and_preserved(self):
         with tempfile.TemporaryDirectory() as folder:
             s = Snapshot(Path(folder), 1)

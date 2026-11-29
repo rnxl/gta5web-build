@@ -14,6 +14,12 @@ mouse capture, even though game loading starts automatically. Embedded
 previews can block capture; open the localhost URL in a separate browser tab.
 The generated game page has no XMR donation prompt.
 
+Mod menu (Insert) opens Browser Trainer's native single-player cheat commands
+and Balanced / Smooth / Quality performance presets. The game reports whether
+each cheat is accepted; some are unavailable during missions. Skip intro / Free
+Roam loads the city without missions and does not complete Prologue in a Story
+save. Browser Trainer is an original limited menu, not a full YimMenu port.
+
 The game engine runs as WebAssembly in your browser. JavaScript bridges the
 browser's WebGPU, workers, audio, input and storage APIs. Python and a live
 connection to playgta5.com are not used during play.

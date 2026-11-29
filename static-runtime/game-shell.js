@@ -21,7 +21,7 @@
     }
     function worldReady(){
       if(!document.getElementById('loading')){
-        ready=true;window.StandaloneInput?.controller?.setReady(true);update();observer.disconnect();
+        ready=true;document.body.classList.add('game-ready');window.StandaloneInput?.controller?.setReady(true);update();observer.disconnect();
       }
     }
     const observer=new MutationObserver(worldReady);observer.observe(document.body,{childList:true});

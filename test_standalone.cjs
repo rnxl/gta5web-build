@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(__dirname+'/static-runtime/standalone-sw.js','utf8');
-function environment({sizes=[['file.bin',8]],parts={},rangeSupport=true}={}){
+function environment({sizes=[['file.bin',8]],parts={},rangeSupport=true,onRange}={}){
   const events={},requests=[];
   const files=new Map([['/data/file.bin',Buffer.from('abcdefgh')],['/data/file.bin.part0',Buffer.from('abcd')],['/data/file.bin.part1',Buffer.from('efgh')]]);
   const self={location:{origin:'http://localhost:8080'},addEventListener:(name,fn)=>events[name]=fn};
@@ -13,6 +13,7 @@ function environment({sizes=[['file.bin',8]],parts={},rangeSupport=true}={}){
     const file=files.get(pathname);
     if(!file)return new Response('',{status:404});
     const match=/bytes=(\d+)-(\d+)/.exec(options.headers?.Range||'');
+    if(match&&onRange)await onRange(options.headers.Range);
     return match&&rangeSupport?new Response(file.subarray(+match[1],+match[2]+1),{status:206}):new Response(file);
   };
   const module={exports:{}};
@@ -68,4 +69,14 @@ test('local diagnostics attest that foreign network forwarding is disabled',asyn
   const e=environment();let result;
   e.events.fetch({request:new Request('http://localhost:8080/standalone-status.json'),respondWith:p=>result=p});
   const s=await (await result).json();assert.equal(s.foreignNetworkAllowed,false);assert.equal(s.mode,'local-static-wasm');
+});
+
+test('batch reads overlap six range requests and retain ordering as reads finish',async()=>{
+  let active=0,peak=0;const gates=[];
+  const e=environment({onRange:async()=>{active++;peak=Math.max(peak,active);await new Promise(r=>gates.push(r));active--}});
+  const runs=Array.from({length:12},(_,i)=>['file.bin',i%8,i%8]);
+  const request=new Request('http://localhost:8080/data/batch',{method:'POST',body:JSON.stringify(runs)}),pending=e.batch(request,new URL(request.url));
+  await new Promise(setImmediate);assert.equal(active,6);
+  while(gates.length){gates.splice(0).reverse().forEach(r=>r());await new Promise(setImmediate)}
+  const response=await pending;assert.equal(await response.text(),'abcdefghabcd');assert.equal(peak,6);
 });

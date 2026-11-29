@@ -2,6 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs');
 const {install}=require('./static-runtime/game-controls.js');
+const performance=require('./static-runtime/game-performance.js');
 class Target{
   constructor(){this.events={};this.dataset={}}
   addEventListener(name,fn){(this.events[name]??=[]).push(fn)}
@@ -82,7 +83,7 @@ test('mouse wheel changes weapons only while captured',async()=>{
 async function autoLaunch(search='',saved=null){
   const html=fs.readFileSync(__dirname+'/static-runtime/index.html','utf8'),script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   let destination;
-  vm.runInNewContext(script,{document:{getElementById:()=>({style:{}})},isSecureContext:true,URLSearchParams,fetch:async()=>({ok:true,json:async()=>({ready:true,total:5954,build:'test'})}),navigator:{gpu:{requestAdapter:async()=>({})},serviceWorker:{controller:{},register:async()=>{},ready:Promise.resolve()}},localStorage:{getItem:()=>saved},location:{search,replace:url=>destination=url},setTimeout});
+  vm.runInNewContext(script,{StandalonePerformance:performance,document:{getElementById:()=>({style:{}})},isSecureContext:true,URLSearchParams,fetch:async()=>({ok:true,json:async()=>({ready:true,total:5954,build:'test'})}),navigator:{gpu:{requestAdapter:async()=>({})},serviceWorker:{controller:{},register:async()=>{},ready:Promise.resolve()}},localStorage:{getItem:()=>saved},location:{search,replace:url=>destination=url},setTimeout});
   await new Promise(setImmediate);return{destination,html};
 }
 test('startup automatically enters Story Mode without a Start control',async()=>{
@@ -91,4 +92,31 @@ test('startup automatically enters Story Mode without a Start control',async()=>
 test('explicit Story/Sandbox choices survive automatic startup',async()=>{
   assert.match((await autoLaunch('?mode=story&newgame=1','sandbox')).destination,/mode=story/);
   assert.match((await autoLaunch('?mode=sandbox')).destination,/mode=sandbox/);
+});
+
+test('opening the trainer releases capture without opening the native pause menu',async()=>{
+  const h=harness();h.api.setReady(true);await h.api.capture();h.key('keydown','KeyW','w');
+  h.api.setMenuOpen(true);assert.equal(h.words[7],0);assert.equal(h.keys[87],0);assert.equal(h.keys[27],0);
+  h.key('keydown','KeyW','w');assert.equal(h.keys[87],0);h.api.setMenuOpen(false);h.key('keydown','KeyW','w');assert.equal(h.keys[87],128);
+});
+
+test('trainer submits a native cheat through the existing key and text input block',async()=>{
+  const h=harness();h.api.setReady(true);h.win.setTimeout=(fn)=>setTimeout(fn,0);
+  await h.api.sendCheat('TOOLUP');assert.equal(h.words[8],7);assert.equal(h.text[6],13);
+  assert.equal(String.fromCharCode(...h.text.subarray(0,6)),'TOOLUP');assert.equal(h.keys[192],0);assert.equal(h.keys[13],0);
+});
+
+test('trainer refuses unknown codes, early commands and a full input queue',async()=>{
+  const h=harness();await assert.rejects(h.api.sendCheat('TOOLUP'),/finish loading/);h.api.setReady(true);
+  await assert.rejects(h.api.sendCheat('arbitrary command'),/Invalid/);h.win.setTimeout=fn=>setTimeout(fn,0);h.words[8]=64;
+  await assert.rejects(h.api.sendCheat('TOOLUP'),/queue is busy/);assert.equal(h.keys[192],0);
+});
+test('trainer paces native key presses for every letter, including repeats',async()=>{
+  const h=harness(),observed=[];h.api.setReady(true);h.win.setTimeout=fn=>setTimeout(()=>{for(let i=65;i<=90;i++)if(h.keys[i])observed.push(i);fn()},0);
+  await h.api.sendCheat('TOOLUP');assert.equal(String.fromCharCode(...observed),'TOOLUP');
+  for(let i=65;i<=90;i++)assert.equal(h.keys[i],0);
+});
+test('a trainer command cancels on focus loss without leaving a key held',async()=>{
+  const h=harness();h.api.setReady(true);h.win.setTimeout=fn=>setTimeout(()=>{h.doc.focused=false;fn()},0);
+  await assert.rejects(h.api.sendCheat('TOOLUP'),/lost focus/);assert.equal(h.keys[192],0);assert.equal(h.keys[13],0);assert.equal(h.words[8],0);
 });

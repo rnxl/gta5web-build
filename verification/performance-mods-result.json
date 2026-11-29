@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-29",
+  "build": "d045dd0637",
+  "evidence_rung": "exercised",
+  "runtime_url": "http://localhost:8080/",
+  "profile_exercised": {
+    "name": "smooth",
+    "render_resolution": "960x540",
+    "fps_target": 30,
+    "engine_cores": 4,
+    "resource_budget_mb": 768,
+    "fixed_back_buffer": true,
+    "browser_viewport": "1280x720; temporary test override reset afterward"
+  },
+  "automated_tests": {
+    "node_input_startup": 19,
+    "node_presentation_profiles": 6,
+    "node_static_io": 11,
+    "node_http": 8,
+    "python": 12,
+    "total": 56,
+    "all_passed": true
+  },
+  "browser_observations": {
+    "free_roam_bypass": "clicked Skip intro / Free Roam from Story Mode; automatically loaded Sandbox and rendered the city",
+    "trainer_menu": "opened Player, Vehicles, Game and Performance categories; command controls enabled after loading",
+    "invincibility": "native HUD displayed Cheat activated: Invincible for 5 minutes and a countdown timer",
+    "vehicle_spawn": "native HUD displayed Cheat activated: Spawn Comet and the vehicle appeared",
+    "vehicle_entry": "F entered the spawned Comet; native vehicle name displayed Pfister Comet, Sports",
+    "driving": "held W for 2500 ms; vehicle moved across the road; then held Space for 900 ms",
+    "shader_frames_held_before_vehicle_entry": 139,
+    "shader_frames_held_after_driving": 176,
+    "shader_frames_held_at_later_observation": 183,
+    "frame_hold_limit_ms": 750,
+    "native_cheat_entry": "paced physical key states and text-ring entries required; text-only submission was corrected"
+  },
+  "implementation": {
+    "batch_parallelism": 6,
+    "batch_order_preserved": true,
+    "upstream_cached_batch_probe": "removed from adapted local I/O worker",
+    "original_engine_files": "preserved; adapted JS workers live under standalone/runtime",
+    "third_party_executable_mod_code": "none loaded; Browser Trainer is original code using native cheat input"
+  },
+  "story_skip_investigation": {
+    "public_save_source": "https://github.com/lucazpf/gtav-savegame-lucazpf/tree/10ab67fadbedc9419ae733a9eeb1824116ea9913",
+    "save_sha256": "51c0ef199a1cfdeca1a58d96558c3dcc03bf98ac2ac5df15a12b9f9f9f7ea72f",
+    "observed_native_directory": "/userdata/Documents/Rockstar Games/GTA V/",
+    "result": "imported data restored and file looked up, but Story Mode still entered Prologue; not shipped as a working feature",
+    "cleanup": "restored the pre-test browser save snapshot through the tested UI; removed unsuccessful importer from the product"
+  },
+  "limitations": [
+    "No guarantee that every black flash, stall or engine fade is eliminated; no continuous frame capture or before/after FPS benchmark was performed",
+    "Browser Trainer is not a full YimMenu port; native-hook features need an engine or script native-call bridge",
+    "No comprehensive safety certification of YimMenu or other GitHub software is claimed",
+    "Free Roam bypasses missions; it does not mark Prologue completed or continue a Story save after it",
+    "The remaining native cheat actions were not individually exercised",
+    "Embedded-preview pointer lock remains unavailable; captured-mouse gameplay was not verified"
+  ],
+  "screenshots": [
+    "trainer-invincibility.jpg",
+    "trainer-comet.jpg",
+    "trainer-driving.jpg",
+    "trainer-menu.jpg",
+    "trainer-performance.jpg"
+  ]
+}

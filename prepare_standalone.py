@@ -149,6 +149,7 @@ def build_page(page):
                         "const isMode = (act) => act === 'story' || act === 'sandbox';")
     page = re.sub(r'const raw = "(?:\\.|[^"\\])*";', 'const raw = "";', page, count=1)
     page = re.sub(r"hudTip = 'click the game to capture the mouse[^\n]+", "hudTip = '';", page, count=1)
+    page = page.replace("new Worker(BASE + '/loader.js')", "new Worker('/runtime/loader.js')")
     marker = '\n\t// Input tracing:'
     if 'function installInput(memory, block, hasVsync)' in page:
         start = page.index(marker, page.index('function installInput(memory, block, hasVsync)'))
@@ -166,9 +167,42 @@ def build_page(page):
     page = page.replace('<head>', '''<head>
 <script>if (!navigator.serviceWorker?.controller || !crossOriginIsolated) location.replace('/index.html' + location.search);</script>
 <link rel="stylesheet" href="/game-shell.css">
+<script src="/game-performance.js"></script>
 <script src="/game-controls.js"></script>
-<script src="/game-shell.js" defer></script>''', 1)
+<script src="/game-shell.js" defer></script>
+<script src="/game-menu.js" defer></script>''', 1)
     return page
+
+
+def replace_once(text, old, new):
+    if text.count(old) != 1:
+        raise ValueError('Pinned runtime changed; cannot adapt marker: ' + old[:90])
+    return text.replace(old, new, 1)
+
+
+def adapt_workers(loader, gpu, io):
+    loader = replace_once(loader, "new Worker(B + '/wgpu_worker.js'", "new Worker('/runtime/wgpu_worker.js'")
+    loader = replace_once(loader, "new Worker(B + '/io_worker.js')", "new Worker('/runtime/io_worker.js')")
+    gpu = replace_once(gpu, "'use strict';", "'use strict';\nimportScripts('/game-performance.js');\nconst standalonePresentation = StandalonePerformance.presentationGuard();")
+    gpu = replace_once(gpu, 'if (t && canvasCtx) {', 'if (t && canvasCtx && standalonePresentation.accept(pendingSkips, pipelinesPending, performance.now())) {')
+    gpu = replace_once(gpu, 'fpsChannel.postMessage({ fps: fpsOverlayN * 1000 / (tn - fpsOverlayT) });',
+                       'fpsChannel.postMessage({ fps: fpsOverlayN * 1000 / (tn - fpsOverlayT), shaderFramesHeld: standalonePresentation.held });')
+    # A static package never has the upstream host's pre-gzipped batch cache.
+    io = replace_once(io, "if (compressed && bv && self.crypto && crypto.subtle && typeof DecompressionStream !== 'undefined') {", 'if (false) { // standalone: use the local batch adapter directly')
+    return {'loader.js': loader, 'wgpu_worker.js': gpu, 'io_worker.js': io}
+
+
+def install_runtime(output, build):
+    output = Path(output)
+    original = output / 'b' / build
+    workers = adapt_workers(*[(original / name).read_text(encoding='utf-8') for name in ['loader.js', 'wgpu_worker.js', 'io_worker.js']])
+    (output / 'runtime').mkdir(exist_ok=True)
+    for name, text in workers.items():
+        (output / 'runtime' / name).write_text(text, encoding='utf-8')
+    for source in (BASE / 'static-runtime').iterdir():
+        if source.is_file():
+            shutil.copyfile(source, output / source.name)
+    (output / 'play.html').write_text(build_page((output / 'source-page.html').read_text(encoding='utf-8')), encoding='utf-8')
 
 
 def main():
@@ -176,7 +210,13 @@ def main():
     parser.add_argument('--output', type=Path, default=BASE / 'standalone')
     parser.add_argument('--workers', type=int, default=24)
     parser.add_argument('--runtime-only', action='store_true', help='download engine/control files but not game data')
+    parser.add_argument('--refresh-runtime', action='store_true', help='update an existing package without redownloading or rehashing its game assets')
     options = parser.parse_args()
+    if options.refresh_runtime:
+        lock = json.loads((options.output / 'source-lock.json').read_text(encoding='utf-8'))
+        install_runtime(options.output, lock['build'])
+        print('Updated standalone runtime, controls, trainer and performance settings.')
+        return 0
     if not 1 <= options.workers <= 96:
         parser.error('workers must be between 1 and 96')
     snap = Snapshot(options.output, options.workers)
@@ -261,6 +301,8 @@ def main():
         (snap.output / 'download-plan.json').write_text(json.dumps(tasks), encoding='utf-8')
     state = snap.write_state(tasks, build, complete=not options.runtime_only)
     (snap.output / 'file-integrity.json').write_text(json.dumps(list(snap.records.values()), indent=2), encoding='utf-8')
+    if not snap.failures:
+        install_runtime(snap.output, build)
     print(json.dumps(state, indent=2), flush=True)
     return 1 if snap.failures else 0
 

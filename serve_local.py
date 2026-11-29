@@ -113,6 +113,14 @@ class Handler(SimpleHTTPRequestHandler):
         self.byte_range = None
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def handle(self):
+        try:
+            super().handle()
+        except (ConnectionError, TimeoutError):
+            # The I/O worker cancels speculative streams; reloads also close
+            # in-flight responses. Neither needs a per-request traceback.
+            pass
+
     def end_headers(self):
         self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
         self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')

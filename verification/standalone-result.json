@@ -1,0 +1,47 @@
+{
+  "build": "d045dd0637",
+  "manifest_version": "1792563596-5876",
+  "source_files": 5954,
+  "source_bytes": 24187817784,
+  "wasm": {
+    "path": "/b/d045dd0637/game.wasm",
+    "bytes": 63920645,
+    "sha256": "c6445914eec76d7c63fe3893ce8e319a9af623a52cb0862cb30989274d4b26c9",
+    "query": ""
+  },
+  "evidence_rung": "exercised",
+  "browser_url": "http://localhost:8080/play.html?low=1&cores=2&nocache=1&mode=sandbox",
+  "static_host_isolation_headers": false,
+  "browser_adapter_smoke": {
+    "isolated": true,
+    "sharedMemory": true,
+    "batchStatus": 200,
+    "batchBytes": "cdef",
+    "runLengths": "4",
+    "controlled": true
+  },
+  "runtime_network": {
+    "requests_at_observation": 6477,
+    "blockedForeignRequests": 0,
+    "foreignNetworkAllowed": false,
+    "mode": "local-static-wasm"
+  },
+  "checks": {
+    "download_and_sha256_inventory": "passed",
+    "wasm_module_validation": "passed",
+    "python_unit_tests": 10,
+    "node_unit_http_tests": 16,
+    "world_rendering": "passed",
+    "backward_and_sideways_input": "passed"
+  },
+  "not_exercised": [
+    "Story Mode",
+    "GTA VI test map",
+    "missions",
+    "vehicles",
+    "save/load",
+    "subjective audio"
+  ],
+  "multiplayer": "disabled; separate network services are not part of the static package",
+  "screenshot": "standalone-gameplay.jpg"
+}

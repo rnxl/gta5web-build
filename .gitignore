@@ -3,3 +3,6 @@ mirror/
 __pycache__/
 *.pyc
 media/
+standalone/
+standalone-*.zip
+standalone-smoke/

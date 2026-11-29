@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA5Web · Standalone WASM</title>
+<style>
+  :root{color-scheme:dark;font:16px/1.6 system-ui;background:#111713;color:#e7ede7}body{max-width:760px;margin:64px auto;padding:0 24px}h1{line-height:1.2}p{color:#bac9bb}button{font:inherit;padding:10px 20px;background:#bde6b7;color:#132010;border:0;border-radius:6px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}code{overflow-wrap:anywhere}#status{white-space:pre-wrap}a{color:#bde6b7}
+</style>
+<h1>Standalone WebAssembly build</h1>
+<p>The engine and game assets run from this package. No connection to playgta5.com or Python proxy is used during play.</p>
+<p id="status" role="status">Checking the package…</p>
+<p><button id="start" disabled>Start GTA V Sandbox</button></p>
+<p>WebGPU and hardware acceleration are required. Serve this folder at the root of a localhost or HTTPS static site. For local use, run <code>Start-Static.cmd</code>.</p>
+<script type="module">
+const status=document.getElementById('status'), start=document.getElementById('start');
+async function prepare(){
+  if(!isSecureContext || !('serviceWorker' in navigator)) throw new Error('Open this package over localhost or HTTPS; file:// cannot run browser workers.');
+  const r=await fetch('/package-state.json',{cache:'no-store'});
+  if(!r.ok) throw new Error('package-state.json is missing. Complete prepare_standalone.py first.');
+  const s=await r.json();
+  if(!s.ready) throw new Error(`Package is incomplete: ${s.completed}/${s.total} files. Resume prepare_standalone.py to finish the download.`);
+  if(!navigator.gpu || !await navigator.gpu.requestAdapter()) throw new Error('No WebGPU adapter is available in this browser.');
+  await navigator.serviceWorker.register('/standalone-sw.js',{scope:'/'});
+  await navigator.serviceWorker.ready;
+  if(!navigator.serviceWorker.controller) await new Promise((resolve,reject)=>{
+    navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});
+    setTimeout(()=>reject(new Error('The service worker did not take control. Reload this page.')),10000);
+  });
+  status.textContent=`Build ${s.build} is installed. Package download completed: ${s.total.toLocaleString()} files. Browser I/O and isolation are ready.`;
+  start.disabled=false;
+}
+start.onclick=()=>{
+  const q=new URLSearchParams(location.search);
+  for(const key of [...q.keys()]) if(!['low','cores','nocache','mode','map','fps','res','scale'].includes(key)) q.delete(key);
+  if(!q.has('low')) q.set('low','1');
+  if(!q.has('cores')) q.set('cores','2');
+  if(!q.has('nocache')) q.set('nocache','1');
+  if(!q.has('mode')) q.set('mode','sandbox');
+  location.href='/play.html?'+q;
+};
+prepare().catch(e=>{status.textContent=e.message;status.style.color='#ffb8a4'});
+</script>
+</html>

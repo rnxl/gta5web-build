@@ -1,0 +1,248 @@
+"""Pin and download the live browser build for a standalone static WASM package."""
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import os
+import re
+import shutil
+import threading
+import time
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+BASE = Path(__file__).resolve().parent
+ORIGIN = 'https://playgta5.com'
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36'
+KNOWN_STALE_HTML = {'/data/common/non_final/www/parser/psomismatch.html',
+                    '/data/common/non_final/www/parser/schemas.html'}
+
+
+class Snapshot:
+    def __init__(self, output, workers):
+        self.output = output.resolve()
+        self.output.mkdir(parents=True, exist_ok=True)
+        self.workers = workers
+        self.lock = threading.Lock()
+        self.records = {}
+        self.transferred = 0
+        self.failures = []
+        self.completed = 0
+        self.started = time.monotonic()
+        self.journal = self.output / 'download-records.jsonl'
+        if self.journal.exists():
+            for line in self.journal.read_text(encoding='utf-8').splitlines():
+                try:
+                    record = json.loads(line)
+                    self.records[record['path']] = record
+                except (ValueError, KeyError):
+                    pass
+
+    def request(self, path, offset=0):
+        headers = {'User-Agent': UA, 'Accept-Encoding': 'identity'}
+        if offset:
+            headers['Range'] = 'bytes=%d-' % offset
+        return urlopen(Request(ORIGIN + path, headers=headers), timeout=45)
+
+    def metadata(self, path):
+        for attempt in range(6):
+            try:
+                with self.request(path) as response:
+                    return response.read()
+            except OSError:
+                if attempt == 5:
+                    raise
+                time.sleep(min(8, 2 ** attempt))
+
+    def download(self, task):
+        name, size, query = task
+        relative = Path(name.lstrip('/'))
+        if relative.drive or '..' in relative.parts or '\\' in name:
+            raise ValueError('Unsafe snapshot path: ' + name)
+        target = self.output / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        previous = self.records.get(name)
+        if previous and previous.get('query', '') == query and target.is_file() and target.stat().st_size == previous['bytes']:
+            with self.lock:
+                self.completed += 1
+            return
+        partial = target.with_name(target.name + '.download')
+        error = ''
+        for attempt in range(6):
+            try:
+                offset = partial.stat().st_size if partial.exists() and name not in KNOWN_STALE_HTML else 0
+                source_query = query + ('&whole=1' if name in KNOWN_STALE_HTML else '')
+                with self.request(quote(name, safe='/') + source_query, offset) as response:
+                    if response.status != 206:
+                        offset = 0
+                    elif not response.headers.get('Content-Range', '').startswith('bytes %d-' % offset):
+                        raise ValueError('Invalid resume response')
+                    if 'text/html' in response.headers.get('Content-Type', '') and not name.endswith(('.html', '.htm')):
+                        raise ValueError('Server returned HTML for an asset')
+                    expected = response.headers.get('Content-Length')
+                    expected = int(expected) + offset if expected is not None else None
+                    with partial.open('ab' if offset else 'wb') as output:
+                        while chunk := response.read(256 * 1024):
+                            output.write(chunk)
+                            with self.lock:
+                                self.transferred += len(chunk)
+                actual = partial.stat().st_size
+                if expected is not None and actual != expected:
+                    raise ValueError('Truncated HTTP body: %d != %d' % (actual, expected))
+                drift = size is not None and actual != size
+                if drift and not (name in KNOWN_STALE_HTML and actual < 65536):
+                    raise ValueError('Manifest size mismatch: %d != %d' % (actual, size))
+                with partial.open('rb') as source:
+                    digest = hashlib.file_digest(source, 'sha256').hexdigest()
+                if name.endswith('/game.wasm'):
+                    with partial.open('rb') as source:
+                        if source.read(8) != b'\0asm\1\0\0\0':
+                            raise ValueError('Invalid WASM signature')
+                partial.replace(target)
+                record = {'path': name, 'bytes': actual, 'sha256': digest, 'query': query}
+                if drift:
+                    record['source_manifest_bytes'] = size
+                    record['source_query'] = source_query
+                with self.lock:
+                    self.records[name] = record
+                    self.completed += 1
+                    with self.journal.open('a', encoding='utf-8') as journal:
+                        journal.write(json.dumps(record) + '\n')
+                return
+            except (OSError, ValueError) as exc:
+                error = str(exc)
+                if isinstance(exc, HTTPError) and exc.code == 416:
+                    partial.unlink(missing_ok=True)
+                if attempt < 5:
+                    time.sleep(min(8, 2 ** attempt))
+        with self.lock:
+            self.failures.append({'path': name, 'error': error})
+        print('FAILED ' + name + ': ' + error, flush=True)
+
+    def write_state(self, tasks, build, complete=False):
+        elapsed = time.monotonic() - self.started
+        state = {'build': build, 'ready': complete and not self.failures,
+                 'completed': self.completed, 'total': len(tasks),
+                 'downloaded_this_run': self.transferred,
+                 'expected_bytes': sum(size or 0 for _, size, _ in tasks),
+                 'MiB_s': round(self.transferred / max(1, elapsed) / 1048576, 2),
+                 'elapsed_seconds': round(elapsed), 'failures': self.failures,
+                 'source': ORIGIN, 'validation': 'Download and SHA-256 inventory; browser gameplay requires a separate check.'}
+        temporary = self.output / 'package-state.json.tmp'
+        temporary.write_text(json.dumps(state, indent=2), encoding='utf-8')
+        temporary.replace(self.output / 'package-state.json')
+        return state
+
+
+def build_page(page):
+    old = "if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();"
+    if page.count(old) != 1:
+        raise ValueError('Live service-worker cleanup changed; review the page before adapting it')
+    page = page.replace(old, "if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) if (!r.active?.scriptURL.endsWith('/standalone-sw.js')) await r.unregister();")
+    page = re.sub(r'<script\b[^>]*\bsrc=[\"\']https://static\.cloudflareinsights\.com/[^>]*></script>', '', page)
+    page, n = re.subn(r"const RV_URL = [^;]+;", "const RV_URL = '';", page)
+    if n != 1:
+        raise ValueError('Live rendezvous configuration changed')
+    page = page.replace("const isMode = (act) => act === 'story' || act === 'sandbox' || act === 'multi';",
+                        "const isMode = (act) => act === 'story' || act === 'sandbox';")
+    page = page.replace('<head>', '<head>\n<script>if (!navigator.serviceWorker?.controller || !crossOriginIsolated) location.replace(\"/index.html\" + location.search);</script>', 1)
+    return page
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=BASE / 'standalone')
+    parser.add_argument('--workers', type=int, default=24)
+    parser.add_argument('--runtime-only', action='store_true', help='download engine/control files but not game data')
+    options = parser.parse_args()
+    if not 1 <= options.workers <= 96:
+        parser.error('workers must be between 1 and 96')
+    snap = Snapshot(options.output, options.workers)
+    pinned = snap.output / 'source-lock.json'
+    if pinned.exists():
+        lock = json.loads(pinned.read_text(encoding='utf-8'))
+        build = lock['build']
+        page = (snap.output / 'source-page.html').read_text(encoding='utf-8')
+        manifest = json.loads((snap.output / 'data/manifest.json').read_text(encoding='utf-8'))
+    else:
+        page = snap.metadata('/').decode('utf-8')
+        builds = set(re.findall(r'/b/([0-9a-f]{10})', page))
+        if len(builds) != 1:
+            raise ValueError('Cannot identify one live build')
+        build = builds.pop()
+        manifest = json.loads(snap.metadata('/data/manifest.json'))
+        (snap.output / 'data').mkdir(exist_ok=True)
+        (snap.output / 'source-page.html').write_text(page, encoding='utf-8')
+        (snap.output / 'data/manifest.json').write_text(json.dumps(manifest, separators=(',', ':')), encoding='utf-8')
+        pinned.write_text(json.dumps({'build': build, 'version': manifest['version'], 'source': ORIGIN}, indent=2), encoding='utf-8')
+    prefix = '/b/' + build
+    shaders = json.loads(snap.metadata(prefix + '/shaders/index.json'))
+    shader_path = snap.output / (prefix + '/shaders/index.json').lstrip('/')
+    shader_path.parent.mkdir(parents=True, exist_ok=True)
+    shader_path.write_text(json.dumps(shaders, separators=(',', ':')), encoding='utf-8')
+    tasks = [(prefix + '/' + name, None, '') for name in
+             ['game.wasm', 'loader.js', 'game.js', 'io_worker.js', 'wgpu_worker.js', 'net_worker.js',
+              'audio-worklet.js', 'shaders/pipelines.json', 'shaders/pipelines_low.json']]
+    tasks += [('/data/' + name, None, '') for name in ['bootset.json', 'bootset_low.json']]
+    tasks += [(prefix + '/shaders/' + p['file'], p['bytes'], '') for p in shaders['_packs']]
+    for key, rec in shaders.items():
+        if isinstance(rec, dict) and rec.get('ok') and not rec.get('p'):
+            tasks.append((prefix + '/shaders/' + key + '.wgsl', None, ''))
+            if rec.get('consts'):
+                tasks.append((prefix + '/shaders/' + key + '.consts.json', None, ''))
+    art = ['beach_bg', 'beach_fg'] + ['ls%d_background' % i for i in range(17)]
+    art += ['ls%d_foreground' % i for i in range(17) if i != 12]
+    art += ['ls1_foreground_franklin', 'ls2_foreground_chop', 'ls12_foreground_michael']
+    tasks += [(prefix + '/title/art/' + name + '.webp', None, '') for name in art]
+    tasks += [(prefix + '/title/' + name, None, '') for name in ['logo.png', 'spinner.png', 'chalet.woff']]
+    if not options.runtime_only:
+        fv = manifest.get('fv', {})
+        for name, size, *_ in manifest['files']:
+            query = '?v=' + quote(fv.get(name, manifest['version']))
+            part = manifest.get('parts', {}).get(name, 0)
+            if part:
+                tasks += [('/data/' + name + '.part%d' % i, min(part, size - i * part), query)
+                          for i in range((size + part - 1) // part)]
+            else:
+                tasks.append(('/data/' + name, size, query))
+    if len({name.casefold() for name, _, _ in tasks}) != len(tasks):
+        raise ValueError('Case collision or duplicate download path')
+    (snap.output / 'play.html').write_text(build_page(page), encoding='utf-8')
+    for name in ['index.html', 'standalone-sw.js', 'static-server.cjs', '_headers', 'Start-Static.cmd', 'README.txt']:
+        shutil.copyfile(BASE / 'static-runtime' / name, snap.output / name)
+    print('Pinned build %s; %d files; %.2f GB expected' %
+          (build, len(tasks), sum(size or 0 for _, size, _ in tasks) / 1e9), flush=True)
+    (snap.output / 'download-plan.json').write_text(json.dumps(tasks), encoding='utf-8')
+    snap.write_state(tasks, build)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=options.workers) as pool:
+        futures = [pool.submit(snap.download, task) for task in tasks]
+        while any(not f.done() for f in futures):
+            time.sleep(10)
+            state = snap.write_state(tasks, build)
+            print(json.dumps({k: state[k] for k in ['completed', 'total', 'downloaded_this_run', 'MiB_s', 'elapsed_seconds']}), flush=True)
+        for future in futures:
+            future.result()
+    # Two non-final documentation pages have a long-standing stale byte count.
+    # Preserve the source count in each record and use the actual verified size
+    # for local reads. No game archive or executable is allowed this exception.
+    sizes = {name.removeprefix('/data/'): rec['bytes'] for name, rec in snap.records.items()
+             if 'source_manifest_bytes' in rec}
+    if sizes:
+        for row in manifest['files']:
+            if row[0] in sizes:
+                row[1] = sizes[row[0]]
+        (snap.output / 'data/manifest.json').write_text(json.dumps(manifest, separators=(',', ':')), encoding='utf-8')
+        tasks = [(name, snap.records[name]['bytes'] if name in snap.records and
+                  'source_manifest_bytes' in snap.records[name] else size, query)
+                 for name, size, query in tasks]
+        (snap.output / 'download-plan.json').write_text(json.dumps(tasks), encoding='utf-8')
+    state = snap.write_state(tasks, build, complete=not options.runtime_only)
+    (snap.output / 'file-integrity.json').write_text(json.dumps(list(snap.records.values()), indent=2), encoding='utf-8')
+    print(json.dumps(state, indent=2), flush=True)
+    return 1 if snap.failures else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

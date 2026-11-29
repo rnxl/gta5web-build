@@ -1,5 +1,15 @@
 # GTA5Web archive — local launcher
 
+## Standalone WASM build
+
+The direct-build workflow downloads the current engine and complete asset set
+into `standalone/` and adapts it for static hosting. The completed package runs
+without the Python proxy or a connection to playgta5.com. See
+[STANDALONE.md](STANDALONE.md) for preparation, launch and verification commands.
+After preparation, run **Launch-WASM.cmd**. The complete pinned download and
+GTA V Sandbox rendering/movement were verified on November 28, 2026.
+The instructions below describe the earlier live-proxy and archival launcher.
+
 **Local/offline gameplay needs a separate snapshot.** This repository contains the JavaScript browser
 runtime, Windows Python runtime, manifests and a local server. The compiled
 `game.wasm` engine, game assets, shader packs, audio worklet and title files are

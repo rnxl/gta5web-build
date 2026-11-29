@@ -22,6 +22,8 @@ Rendering and streaming fault fixes are developed on **pre-release**;
 **release** retains the last accepted snapshot. See
 [BLACK_FLASH_AUDIT.md](BLACK_FLASH_AUDIT.md) for the failure paths addressed,
 GPU verification, diagnostic controls and remaining gameplay checks.
+Both missing MSAA shaders are repaired; the later whole-PC display blackout is
+tracked separately in [SHADERS_AND_DISPLAY.md](SHADERS_AND_DISPLAY.md).
 The instructions below describe the earlier live-proxy and archival launcher.
 
 **Local/offline gameplay needs a separate snapshot.** This repository contains the JavaScript browser

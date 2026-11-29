@@ -61,6 +61,12 @@ if(typeof importScripts==='function')importScripts('/script-globals.js','/story-
         if(op===1){ // Offline story wallets; native stat readback confirms writes.
           const n=cash();if(n!==3)throw Error('Story money stats are not ready.');
           if(value)Atomics.or(w,7,1);else Atomics.and(w,7,~1);finish(n);
+        }else if(op===13){
+          const ped=player();if(!ped)throw Error('The player is not ready yet.');
+          ex.trainer_coords(ptr,ped,1);const position=vector(ptr);
+          if(!position.every(Number.isFinite))throw Error('Player position is unavailable.');
+          for(let i=0;i<3;i++)view.setFloat64(block+1024+i*8,position[i],true);
+          Atomics.store(w,49,ped);Atomics.add(w,48,1);finish(ped);
         }else if(op===12){
           for(const vehicle of state.vehicles)deleteEntity(vehicle);state.vehicles=[];finish(0);
         }else if(op===7){

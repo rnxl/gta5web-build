@@ -1,0 +1,1723 @@
+{
+  "schema": 1,
+  "runs": [
+    {
+      "label": "Forward",
+      "started": 79678.39500000328,
+      "samples": [
+        {
+          "at": 79779.32999999821,
+          "sequence": 1,
+          "ped": 2,
+          "position": [
+            90.62268829345703,
+            -745.4734497070312,
+            45.34168243408203
+          ]
+        },
+        {
+          "at": 80869.99499999732,
+          "sequence": 2,
+          "ped": 2,
+          "position": [
+            88.836669921875,
+            -746.5130615234375,
+            45.33907699584961
+          ]
+        },
+        {
+          "at": 81824.2899999991,
+          "sequence": 3,
+          "ped": 2,
+          "position": [
+            82.57304382324219,
+            -750.1135864257812,
+            45.46177673339844
+          ]
+        },
+        {
+          "at": 82878.50999999791,
+          "sequence": 4,
+          "ped": 2,
+          "position": [
+            82.55939483642578,
+            -750.0725708007812,
+            45.39504623413086
+          ]
+        },
+        {
+          "at": 83830.86500000209,
+          "sequence": 5,
+          "ped": 2,
+          "position": [
+            82.5669174194336,
+            -750.11279296875,
+            45.396812438964844
+          ]
+        },
+        {
+          "at": 85160.1649999991,
+          "sequence": 6,
+          "ped": 2,
+          "position": [
+            82.56396484375,
+            -750.1089477539062,
+            45.398284912109375
+          ]
+        },
+        {
+          "at": 86236.35000000149,
+          "sequence": 7,
+          "ped": 2,
+          "position": [
+            82.56358337402344,
+            -750.1085205078125,
+            45.39861297607422
+          ]
+        },
+        {
+          "at": 86827.3200000003,
+          "sequence": 8,
+          "ped": 2,
+          "position": [
+            82.5622329711914,
+            -750.1066284179688,
+            45.39805603027344
+          ]
+        },
+        {
+          "at": 87823.72500000149,
+          "sequence": 9,
+          "ped": 2,
+          "position": [
+            82.56189727783203,
+            -750.1055297851562,
+            45.39751434326172
+          ]
+        },
+        {
+          "at": 89003.06499999762,
+          "sequence": 10,
+          "ped": 2,
+          "position": [
+            82.56391143798828,
+            -750.1065673828125,
+            45.397335052490234
+          ]
+        },
+        {
+          "at": 89827.86999999732,
+          "sequence": 11,
+          "ped": 2,
+          "position": [
+            82.5627212524414,
+            -750.1050415039062,
+            45.39726257324219
+          ]
+        },
+        {
+          "at": 90974.11999999732,
+          "sequence": 12,
+          "ped": 2,
+          "position": [
+            82.56239318847656,
+            -750.1045532226562,
+            45.39728927612305
+          ]
+        },
+        {
+          "at": 91831.27000000328,
+          "sequence": 13,
+          "ped": 2,
+          "position": [
+            82.56340026855469,
+            -750.1049194335938,
+            45.39722442626953
+          ]
+        },
+        {
+          "at": 92931.39500000328,
+          "sequence": 14,
+          "ped": 2,
+          "position": [
+            82.56419372558594,
+            -750.10498046875,
+            45.39771270751953
+          ]
+        },
+        {
+          "at": 93957.24000000209,
+          "sequence": 15,
+          "ped": 2,
+          "position": [
+            82.5645980834961,
+            -750.1046142578125,
+            45.39690017700195
+          ]
+        },
+        {
+          "at": 95004.1649999991,
+          "sequence": 16,
+          "ped": 2,
+          "position": [
+            82.56387329101562,
+            -750.1035766601562,
+            45.39649963378906
+          ]
+        },
+        {
+          "at": 95831.6099999994,
+          "sequence": 17,
+          "ped": 2,
+          "position": [
+            82.56367492675781,
+            -750.1027221679688,
+            45.39646530151367
+          ]
+        },
+        {
+          "at": 96878.43500000238,
+          "sequence": 18,
+          "ped": 2,
+          "position": [
+            82.56451416015625,
+            -750.103515625,
+            45.396480560302734
+          ]
+        },
+        {
+          "at": 97829.24499999732,
+          "sequence": 19,
+          "ped": 2,
+          "position": [
+            82.56441497802734,
+            -750.103759765625,
+            45.39647674560547
+          ]
+        },
+        {
+          "at": 98877.68500000238,
+          "sequence": 20,
+          "ped": 2,
+          "position": [
+            82.56438446044922,
+            -750.1036987304688,
+            45.39691162109375
+          ]
+        },
+        {
+          "at": 99828.07500000298,
+          "sequence": 21,
+          "ped": 2,
+          "position": [
+            82.56534576416016,
+            -750.1048583984375,
+            45.39713668823242
+          ]
+        }
+      ],
+      "errors": [],
+      "result": {
+        "elapsedMs": 20006.259999997914,
+        "codes": [
+          "KeyW"
+        ]
+      },
+      "ended": 99828.28499999642
+    },
+    {
+      "label": "Reverse",
+      "started": 111285.38000000268,
+      "samples": [
+        {
+          "at": 111432.75,
+          "sequence": 22,
+          "ped": 2,
+          "position": [
+            82.58426666259766,
+            -750.1285400390625,
+            45.39670944213867
+          ]
+        },
+        {
+          "at": 112476.86500000209,
+          "sequence": 23,
+          "ped": 2,
+          "position": [
+            82.90107727050781,
+            -749.9534301757812,
+            45.38618850708008
+          ]
+        },
+        {
+          "at": 113478.68999999762,
+          "sequence": 24,
+          "ped": 2,
+          "position": [
+            86.19673156738281,
+            -748.0828857421875,
+            45.33209228515625
+          ]
+        },
+        {
+          "at": 114537.95000000298,
+          "sequence": 25,
+          "ped": 2,
+          "position": [
+            93.77005004882812,
+            -743.7821655273438,
+            45.324527740478516
+          ]
+        },
+        {
+          "at": 115490.84499999881,
+          "sequence": 26,
+          "ped": 2,
+          "position": [
+            101.21581268310547,
+            -740.7218017578125,
+            45.35207748413086
+          ]
+        },
+        {
+          "at": 116483.9149999991,
+          "sequence": 27,
+          "ped": 2,
+          "position": [
+            103.73993682861328,
+            -741.2254638671875,
+            45.32805633544922
+          ]
+        },
+        {
+          "at": 117572.67499999702,
+          "sequence": 28,
+          "ped": 2,
+          "position": [
+            104.14849853515625,
+            -741.716552734375,
+            45.339256286621094
+          ]
+        },
+        {
+          "at": 118532.22999999672,
+          "sequence": 29,
+          "ped": 2,
+          "position": [
+            104.11375427246094,
+            -741.6768798828125,
+            45.336490631103516
+          ]
+        },
+        {
+          "at": 119485.64500000328,
+          "sequence": 30,
+          "ped": 2,
+          "position": [
+            104.11070251464844,
+            -741.6719970703125,
+            45.33527755737305
+          ]
+        },
+        {
+          "at": 120483.11999999732,
+          "sequence": 31,
+          "ped": 2,
+          "position": [
+            104.100830078125,
+            -741.659912109375,
+            45.334999084472656
+          ]
+        },
+        {
+          "at": 121478.22500000149,
+          "sequence": 32,
+          "ped": 2,
+          "position": [
+            104.09878540039062,
+            -741.6569213867188,
+            45.335025787353516
+          ]
+        }
+      ],
+      "errors": [],
+      "result": {
+        "elapsedMs": 10003.22500000149,
+        "codes": [
+          "KeyS"
+        ]
+      },
+      "ended": 121478.4600000009
+    },
+    {
+      "label": "Right turn",
+      "started": 128169.9849999994,
+      "samples": [
+        {
+          "at": 128275.27499999851,
+          "sequence": 33,
+          "ped": 2,
+          "position": [
+            104.06661224365234,
+            -741.6195068359375,
+            45.34150695800781
+          ]
+        },
+        {
+          "at": 129328.4849999994,
+          "sequence": 34,
+          "ped": 2,
+          "position": [
+            101.71798706054688,
+            -741.7918701171875,
+            45.33771896362305
+          ]
+        },
+        {
+          "at": 130322.82999999821,
+          "sequence": 35,
+          "ped": 2,
+          "position": [
+            96.90255737304688,
+            -737.042236328125,
+            45.334476470947266
+          ]
+        },
+        {
+          "at": 131323.4299999997,
+          "sequence": 36,
+          "ped": 2,
+          "position": [
+            100.0754623413086,
+            -734.3583374023438,
+            45.33697509765625
+          ]
+        },
+        {
+          "at": 132321.1550000012,
+          "sequence": 37,
+          "ped": 2,
+          "position": [
+            100.857666015625,
+            -734.44482421875,
+            45.3449821472168
+          ]
+        },
+        {
+          "at": 133322.95000000298,
+          "sequence": 38,
+          "ped": 2,
+          "position": [
+            102.76903533935547,
+            -736.0305786132812,
+            45.34193801879883
+          ]
+        },
+        {
+          "at": 134331.25500000268,
+          "sequence": 39,
+          "ped": 2,
+          "position": [
+            103.58749389648438,
+            -737.4444580078125,
+            45.34221267700195
+          ]
+        },
+        {
+          "at": 135324.9600000009,
+          "sequence": 40,
+          "ped": 2,
+          "position": [
+            102.03443908691406,
+            -741.9066772460938,
+            45.33333969116211
+          ]
+        },
+        {
+          "at": 136336.21500000358,
+          "sequence": 41,
+          "ped": 2,
+          "position": [
+            97.22869110107422,
+            -741.00341796875,
+            45.339332580566406
+          ]
+        }
+      ],
+      "errors": [],
+      "result": {
+        "elapsedMs": 8008.539999999106,
+        "codes": [
+          "KeyW",
+          "KeyD"
+        ]
+      },
+      "ended": 136336.39500000328
+    },
+    {
+      "label": "Forward",
+      "started": 145226.4450000003,
+      "samples": [
+        {
+          "at": 145283.34000000358,
+          "sequence": 42,
+          "ped": 2,
+          "position": [
+            97.73535919189453,
+            -739.65478515625,
+            45.34355545043945
+          ]
+        },
+        {
+          "at": 146330.1499999985,
+          "sequence": 43,
+          "ped": 2,
+          "position": [
+            98.63758087158203,
+            -737.2926025390625,
+            45.33903503417969
+          ]
+        },
+        {
+          "at": 147420.0249999985,
+          "sequence": 44,
+          "ped": 2,
+          "position": [
+            102.8873519897461,
+            -726.2774047851562,
+            47.33442687988281
+          ]
+        },
+        {
+          "at": 148375.93500000238,
+          "sequence": 45,
+          "ped": 2,
+          "position": [
+            106.84437561035156,
+            -715.8677978515625,
+            46.58148956298828
+          ]
+        },
+        {
+          "at": 151234.02000000328,
+          "sequence": 46,
+          "ped": 2,
+          "position": [
+            111.15294647216797,
+            -712.6660766601562,
+            46.67162322998047
+          ]
+        },
+        {
+          "at": 151372.36999999732,
+          "sequence": 47,
+          "ped": 2,
+          "position": [
+            112.44364166259766,
+            -712.2144775390625,
+            46.75836944580078
+          ]
+        },
+        {
+          "at": 152338.5399999991,
+          "sequence": 48,
+          "ped": 2,
+          "position": [
+            115.13457489013672,
+            -712.5433349609375,
+            47.30805969238281
+          ]
+        },
+        {
+          "at": 153464.84000000358,
+          "sequence": 49,
+          "ped": 2,
+          "position": [
+            118.04708862304688,
+            -711.1161499023438,
+            47.78300094604492
+          ]
+        },
+        {
+          "at": 154337.32500000298,
+          "sequence": 50,
+          "ped": 2,
+          "position": [
+            119.42635345458984,
+            -711.12744140625,
+            47.74391555786133
+          ]
+        },
+        {
+          "at": 155328.09000000358,
+          "sequence": 51,
+          "ped": 2,
+          "position": [
+            120.06453704833984,
+            -711.2587890625,
+            47.46659469604492
+          ]
+        },
+        {
+          "at": 156328.21500000358,
+          "sequence": 52,
+          "ped": 2,
+          "position": [
+            122.1817398071289,
+            -711.3737182617188,
+            46.6784782409668
+          ]
+        },
+        {
+          "at": 157644.7400000021,
+          "sequence": 53,
+          "ped": 2,
+          "position": [
+            130.6112060546875,
+            -705.2515869140625,
+            46.64382553100586
+          ]
+        },
+        {
+          "at": 158333.34000000358,
+          "sequence": 54,
+          "ped": 2,
+          "position": [
+            134.06881713867188,
+            -705.4188842773438,
+            46.64073181152344
+          ]
+        },
+        {
+          "at": 159327.88000000268,
+          "sequence": 55,
+          "ped": 2,
+          "position": [
+            141.1630401611328,
+            -705.8096313476562,
+            46.64655685424805
+          ]
+        },
+        {
+          "at": 160327.8200000003,
+          "sequence": 56,
+          "ped": 2,
+          "position": [
+            157.10671997070312,
+            -707.7996826171875,
+            46.63631057739258
+          ]
+        },
+        {
+          "at": 161328.71500000358,
+          "sequence": 57,
+          "ped": 2,
+          "position": [
+            178.71839904785156,
+            -710.888916015625,
+            46.638755798339844
+          ]
+        },
+        {
+          "at": 162334.8500000015,
+          "sequence": 58,
+          "ped": 2,
+          "position": [
+            204.92735290527344,
+            -714.7108154296875,
+            46.63751983642578
+          ]
+        },
+        {
+          "at": 163375.9200000018,
+          "sequence": 59,
+          "ped": 2,
+          "position": [
+            226.00502014160156,
+            -717.771728515625,
+            46.79811096191406
+          ]
+        },
+        {
+          "at": 164333.625,
+          "sequence": 60,
+          "ped": 2,
+          "position": [
+            226.1697998046875,
+            -717.9095458984375,
+            46.67049026489258
+          ]
+        },
+        {
+          "at": 165326.4549999982,
+          "sequence": 61,
+          "ped": 2,
+          "position": [
+            226.1795654296875,
+            -717.8412475585938,
+            46.67043685913086
+          ]
+        }
+      ],
+      "errors": [],
+      "result": {
+        "elapsedMs": 20001.32500000298,
+        "codes": [
+          "KeyW"
+        ]
+      },
+      "ended": 165326.59000000358
+    },
+    {
+      "label": "Reverse",
+      "started": 195444.6950000003,
+      "samples": [
+        {
+          "at": 195503.43500000238,
+          "sequence": 62,
+          "ped": 2,
+          "position": [
+            226.18092346191406,
+            -717.8164672851562,
+            46.67015838623047
+          ]
+        },
+        {
+          "at": 196554.0150000006,
+          "sequence": 63,
+          "ped": 2,
+          "position": [
+            223.8603515625,
+            -717.2675170898438,
+            46.66164016723633
+          ]
+        },
+        {
+          "at": 197551.04999999702,
+          "sequence": 64,
+          "ped": 2,
+          "position": [
+            214.4329376220703,
+            -715.138671875,
+            46.64418411254883
+          ]
+        },
+        {
+          "at": 198552.7349999994,
+          "sequence": 65,
+          "ped": 2,
+          "position": [
+            198.6217498779297,
+            -711.7412719726562,
+            46.6414909362793
+          ]
+        },
+        {
+          "at": 199592.61999999732,
+          "sequence": 66,
+          "ped": 2,
+          "position": [
+            182.93826293945312,
+            -708.4323120117188,
+            46.64119338989258
+          ]
+        },
+        {
+          "at": 200555.43500000238,
+          "sequence": 67,
+          "ped": 2,
+          "position": [
+            167.97850036621094,
+            -705.3194580078125,
+            46.641082763671875
+          ]
+        },
+        {
+          "at": 201549.0700000003,
+          "sequence": 68,
+          "ped": 2,
+          "position": [
+            163.43731689453125,
+            -705.0087280273438,
+            46.66460418701172
+          ]
+        },
+        {
+          "at": 202555.4900000021,
+          "sequence": 69,
+          "ped": 2,
+          "position": [
+            163.50405883789062,
+            -704.8330078125,
+            46.6624870300293
+          ]
+        },
+        {
+          "at": 203680.85499999672,
+          "sequence": 70,
+          "ped": 2,
+          "position": [
+            163.51043701171875,
+            -704.8084716796875,
+            46.660037994384766
+          ]
+        },
+        {
+          "at": 204546.9849999994,
+          "sequence": 71,
+          "ped": 2,
+          "position": [
+            163.51422119140625,
+            -704.7955322265625,
+            46.659629821777344
+          ]
+        },
+        {
+          "at": 205554.5249999985,
+          "sequence": 72,
+          "ped": 2,
+          "position": [
+            163.5170135498047,
+            -704.7838134765625,
+            46.660072326660156
+          ]
+        }
+      ],
+      "errors": [],
+      "result": {
+        "elapsedMs": 10007.005000002682,
+        "codes": [
+          "KeyS"
+        ]
+      },
+      "ended": 205554.65999999642
+    },
+    {
+      "label": "Left turn",
+      "started": 215894.10499999672,
+      "samples": [
+        {
+          "at": 215951.82500000298,
+          "sequence": 73,
+          "ped": 2,
+          "position": [
+            163.48631286621094,
+            -704.8853759765625,
+            46.66127014160156
+          ]
+        },
+        {
+          "at": 217010.04999999702,
+          "sequence": 74,
+          "ped": 2,
+          "position": [
+            165.69906616210938,
+            -705.7039184570312,
+            46.65903854370117
+          ]
+        },
+        {
+          "at": 218004.1099999994,
+          "sequence": 75,
+          "ped": 2,
+          "position": [
+            171.239013671875,
+            -703.8689575195312,
+            46.73026657104492
+          ]
+        },
+        {
+          "at": 218998.28499999642,
+          "sequence": 76,
+          "ped": 2,
+          "position": [
+            171.25393676757812,
+            -703.742919921875,
+            46.66424560546875
+          ]
+        },
+        {
+          "at": 220080.8449999988,
+          "sequence": 77,
+          "ped": 2,
+          "position": [
+            165.49700927734375,
+            -703.7015991210938,
+            46.65082931518555
+          ]
+        },
+        {
+          "at": 220993.3049999997,
+          "sequence": 78,
+          "ped": 2,
+          "position": [
+            163.69068908691406,
+            -708.3675537109375,
+            46.75947952270508
+          ]
+        },
+        {
+          "at": 222001.71500000358,
+          "sequence": 79,
+          "ped": 2,
+          "position": [
+            168.46067810058594,
+            -709.0424194335938,
+            46.649620056152344
+          ]
+        },
+        {
+          "at": 222998.60499999672,
+          "sequence": 80,
+          "ped": 2,
+          "position": [
+            169.670166015625,
+            -702.7274169921875,
+            46.652870178222656
+          ]
+        },
+        {
+          "at": 223999.64500000328,
+          "sequence": 81,
+          "ped": 2,
+          "position": [
+            163.185791015625,
+            -704.4750366210938,
+            46.645877838134766
+          ]
+        }
+      ],
+      "errors": [],
+      "result": {
+        "elapsedMs": 8000.705000005662,
+        "codes": [
+          "KeyW",
+          "KeyA"
+        ]
+      },
+      "ended": 223999.7800000012
+    },
+    {
+      "label": "Forward",
+      "started": 225226.4549999982,
+      "samples": [
+        {
+          "at": 225287.0300000012,
+          "sequence": 82,
+          "ped": 2,
+          "position": [
+            160.23101806640625,
+            -712.8800659179688,
+            46.65579605102539
+          ]
+        },
+        {
+          "at": 226335.90999999642,
+          "sequence": 83,
+          "ped": 2,
+          "position": [
+            157.5838623046875,
+            -722.28271484375,
+            46.64347457885742
+          ]
+        },
+        {
+          "at": 227334.31000000238,
+          "sequence": 84,
+          "ped": 2,
+          "position": [
+            156.3455810546875,
+            -727.6992797851562,
+            46.66391372680664
+          ]
+        },
+        {
+          "at": 228330.1550000012,
+          "sequence": 85,
+          "ped": 2,
+          "position": [
+            156.389404296875,
+            -727.8568115234375,
+            46.667762756347656
+          ]
+        },
+        {
+          "at": 229333.5700000003,
+          "sequence": 86,
+          "ped": 2,
+          "position": [
+            156.3104248046875,
+            -727.8120727539062,
+            46.66738510131836
+          ]
+        },
+        {
+          "at": 230420.75,
+          "sequence": 87,
+          "ped": 2,
+          "position": [
+            156.3587188720703,
+            -727.8392944335938,
+            46.66730499267578
+          ]
+        },
+        {
+          "at": 231426.7899999991,
+          "sequence": 88,
+          "ped": 2,
+          "position": [
+            156.34014892578125,
+            -727.82958984375,
+            46.667232513427734
+          ]
+        },
+        {
+          "at": 232378.10499999672,
+          "sequence": 89,
+          "ped": 2,
+          "position": [
+            156.3399200439453,
+            -727.8298950195312,
+            46.66569137573242
+          ]
+        },
+        {
+          "at": 233333.375,
+          "sequence": 90,
+          "ped": 2,
+          "position": [
+            156.34445190429688,
+            -727.8323974609375,
+            46.663475036621094
+          ]
+        },
+        {
+          "at": 234333.4549999982,
+          "sequence": 91,
+          "ped": 2,
+          "position": [
+            156.3436737060547,
+            -727.8323974609375,
+            46.66196060180664
+          ]
+        },
+        {
+          "at": 235388.0700000003,
+          "sequence": 92,
+          "ped": 2,
+          "position": [
+            156.34378051757812,
+            -727.8323974609375,
+            46.66099166870117
+          ]
+        },
+        {
+          "at": 236376.68999999762,
+          "sequence": 93,
+          "ped": 2,
+          "position": [
+            156.3441925048828,
+            -727.8323974609375,
+            46.660438537597656
+          ]
+        },
+        {
+          "at": 237376.75500000268,
+          "sequence": 94,
+          "ped": 2,
+          "position": [
+            156.3441925048828,
+            -727.8323974609375,
+            46.660099029541016
+          ]
+        },
+        {
+          "at": 238427.3350000009,
+          "sequence": 95,
+          "ped": 2,
+          "position": [
+            156.3441925048828,
+            -727.8323974609375,
+            46.659915924072266
+          ]
+        },
+        {
+          "at": 239343.14500000328,
+          "sequence": 96,
+          "ped": 2,
+          "position": [
+            156.34445190429688,
+            -727.8323974609375,
+            46.65978240966797
+          ]
+        },
+        {
+          "at": 240332.125,
+          "sequence": 97,
+          "ped": 2,
+          "position": [
+            156.34506225585938,
+            -727.8323974609375,
+            46.6596794128418
+          ]
+        },
+        {
+          "at": 241333.4549999982,
+          "sequence": 98,
+          "ped": 2,
+          "position": [
+            156.34506225585938,
+            -727.8323974609375,
+            46.659610748291016
+          ]
+        },
+        {
+          "at": 242334.75,
+          "sequence": 99,
+          "ped": 2,
+          "position": [
+            156.34506225585938,
+            -727.8323974609375,
+            46.659549713134766
+          ]
+        },
+        {
+          "at": 243335.2650000006,
+          "sequence": 100,
+          "ped": 2,
+          "position": [
+            156.3450469970703,
+            -727.8323974609375,
+            46.659515380859375
+          ]
+        },
+        {
+          "at": 244338.65999999642,
+          "sequence": 101,
+          "ped": 2,
+          "position": [
+            156.34500122070312,
+            -727.8323974609375,
+            46.65945053100586
+          ]
+        },
+        {
+          "at": 245643.25,
+          "sequence": 102,
+          "ped": 2,
+          "position": [
+            156.33828735351562,
+            -727.8274536132812,
+            46.66181945800781
+          ]
+        }
+      ],
+      "errors": [],
+      "result": {
+        "elapsedMs": 20006.00499999523,
+        "codes": [
+          "KeyW"
+        ]
+      },
+      "ended": 245643.53499999642
+    }
+  ],
+  "observations": [
+    {
+      "kind": "spawned-vehicle",
+      "handle": 1026,
+      "at": 70396.1950000003
+    }
+  ],
+  "evidence": "Native engine coordinates and real shared input; rendered frames are recorded separately.",
+  "runtime": {
+    "schema": 1,
+    "at": "2026-11-29T11:09:00.607Z",
+    "page": "/play.html",
+    "profile": "balanced",
+    "faults": [],
+    "events": [
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950411327,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950411529,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950411615,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950411846,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950411873,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950412184,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950412410,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950412784,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950412788,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950413044,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950413326,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950413602,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950413805,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950414052,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950414368,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950414483,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950414526,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950414656,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950416062,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950416346,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950420139,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950420227,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950420285,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950420496,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950420553,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950420771,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950421583,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950421877,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950422848,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950422912,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950422923,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950423274,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950423380,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950423522,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950423604,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950424748,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950424792,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950425047,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950425084,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950453884,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950453890,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950459663,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950459705,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950459817,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950459880,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950460070,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950460178,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950461626,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950461740,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950463096,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950463133,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950480454,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950480545,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950480598,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950480724,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950480781,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950481902,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950482044,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950484263,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950484356,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950487566,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950487643,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "pipeline-wait",
+        "severity": "info",
+        "message": "Compiling a shader before executing its draw; retaining the previous complete image.",
+        "at": 1795950518754,
+        "fatal": false
+      },
+      {
+        "source": "presentation",
+        "kind": "frame-restored",
+        "severity": "info",
+        "message": "Complete frame publishing resumed.",
+        "at": 1795950518815,
+        "fatal": false
+      }
+    ],
+    "metrics": {
+      "gpuArenaBytes": 67108864,
+      "gpuRetiredBytes": 0,
+      "presentation": {
+        "held": 0,
+        "published": 12612,
+        "reason": "",
+        "blockedMs": 0,
+        "stalled": false,
+        "unclassifiedSkippedDraws": 0,
+        "historyBytes": 7372800,
+        "hasHistory": true,
+        "width": 1280,
+        "height": 720,
+        "pipelineWaits": 286,
+        "pipelineWaitMs": 22500.880000077188
+      },
+      "fps": 56.61961381544933,
+      "framesHeld": 0,
+      "ioBytes": 17051648,
+      "ioBudget": 134217728,
+      "ioScheduler": {
+        "active": 0,
+        "speculative": 0,
+        "low": 0,
+        "queuedDemand": 0,
+        "queuedHint": 0,
+        "queuedLow": 0
+      },
+      "ioRetries": 0,
+      "ioReadFailures": 0
+    },
+    "memory": {
+      "arenaMiB": null,
+      "inUseMiB": null,
+      "ioBytes": 17051648,
+      "ioBudget": 134217728,
+      "gpuArenaBytes": 67108864,
+      "gpuRetiredBytes": 0,
+      "lastError": "",
+      "fps": 56.61961381544933,
+      "framesHeld": 0,
+      "presentation": {
+        "held": 0,
+        "published": 12612,
+        "reason": "",
+        "blockedMs": 0,
+        "stalled": false,
+        "unclassifiedSkippedDraws": 0,
+        "historyBytes": 7372800,
+        "hasHistory": true,
+        "width": 1280,
+        "height": 720,
+        "pipelineWaits": 286,
+        "pipelineWaitMs": 22500.880000077188
+      },
+      "ioScheduler": {
+        "active": 0,
+        "speculative": 0,
+        "low": 0,
+        "queuedDemand": 0,
+        "queuedHint": 0,
+        "queuedLow": 0
+      },
+      "ioRetries": 0,
+      "ioReadFailures": 0,
+      "linearMiB": 3072
+    },
+    "verification": "Observed events and counters; not proof that every possible rendering failure has been eliminated."
+  }
+}

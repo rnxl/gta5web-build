@@ -1,0 +1,81 @@
+{
+  "source": "standalone/b/d045dd0637/game.wasm",
+  "source_sha256": "c6445914eec76d7c63fe3893ce8e319a9af623a52cb0862cb30989274d4b26c9",
+  "binding": {
+    "index": 60581,
+    "name": "path_commands::CommandGetClosestVehicleNodeWithHeading(rage::scrVector const&, rage::Vector3&, float&, int, float, float)",
+    "signature": {
+      "args": [
+        126,
+        126,
+        126,
+        127,
+        125,
+        125
+      ],
+      "results": [
+        127
+      ]
+    },
+    "body_sha256": "adfdb59a0565df7aef27308e1b0b8f6fcf6de43473ae928bfeb5537378beca84",
+    "abi": {
+      "parameters": [
+        "input_scrVector_i64",
+        "output_Vector3_i64",
+        "output_heading_i64",
+        "nodeFlags_i32",
+        "zMeasureMult_f32",
+        "zTolerance_f32"
+      ],
+      "input_vector_float_offsets": [
+        0,
+        8,
+        16
+      ],
+      "output_vector_float_offsets": [
+        0,
+        4,
+        8
+      ],
+      "output_vector_write_bytes": 16,
+      "output_heading_float_offset": 0,
+      "implicit_node_flags_or": 256,
+      "callee_index": 60577,
+      "callee_body_sha256": "6d2ab49806cba8e58125fddef590260223981635a9af49a4b650666dac695c1b"
+    }
+  },
+  "decoded_witness": "verification/road-node-native.wat",
+  "callee_name": "path_commands::BaseGetClosestNode(rage::Vector3 const&, rage::Vector3 const&, rage::Vector3&, float&, int&, int, int, rage::CNodeAddress&, float, float)",
+  "routing": {
+    "operation": 2,
+    "road_mode_value": 2,
+    "standard_menu_value": 1,
+    "node_flags": 0,
+    "z_measure_multiplier": 3.0,
+    "z_tolerance": 0.0,
+    "max_initial_spawn_distance": 250,
+    "position_scratch_offset": 768,
+    "heading_scratch_offset": 784,
+    "vehicle_z_lift": 0.5
+  },
+  "evidence": {
+    "identity_and_search_body": "read",
+    "original_wrapper_argument_conversion": "exercised using exact original WASM body with only the 60577 call target remapped to an imported witness",
+    "adapted_worker_queue": "exercised with success, delayed model load, unavailable native, failed query, partial output, invalid float, distant node, unexpected return value, and unchanged standard spawn",
+    "focused_tests": {
+      "python_new": 3,
+      "python_existing_bridge": 4,
+      "javascript": 4,
+      "passed": 11
+    }
+  },
+  "sources": [
+    "https://github.com/citizenfx/natives/blob/master/PATHFIND/GetClosestVehicleNode.md",
+    "https://github.com/citizenfx/natives/blob/master/PATHFIND/GetClosestVehicleNodeWithHeading.md"
+  ],
+  "limits": [
+    "An available node is selected from live engine path data; collision-free occupancy and a clear traffic lane are not guaranteed by this native.",
+    "The pinned WASM has f32 zTolerance even though external documentation currently lists an integer. The direct export follows the verified pinned ABI.",
+    "Live engine road search and driving are separate browser evidence, recorded by the primary workflow."
+  ]
+}

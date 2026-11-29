@@ -59,8 +59,16 @@ class IntegrityTests(unittest.TestCase):
             (runtime/name).write_text('/runtime/'+filename)
         for name in ['native-worker.js','native-client.js','game-memory.js','memory-monitor.js','script-globals.js','story-properties.js','models.json',
                      'game-controls.js','game-performance.js','game-shell.js','game-shell.css','game-menu.js',
-                     'game-presentation.js','gpu-health.js','io-resilience.js','canvas-lifecycle.js']:
+                     'game-presentation.js','gpu-health.js','io-resilience.js','canvas-lifecycle.js',
+                     'gpu-frame-capture.js','frame-capture-page.js','driving-test.js','screen-awake.js']:
             (self.root/name).write_text('fixture')
+        original_index=self.root/'b/fixture/shaders/index.json';original_index.parent.mkdir();original_index.write_text('fixture')
+        derived=runtime/'shaders';derived.mkdir()
+        shader_records=[]
+        for name in ['index.json','0930ebb7e92e9acc.wgsl','14244e342d38c1bc.wgsl']:
+            file=derived/name;file.write_text('fixture')
+            shader_records.append({'path':file.relative_to(self.root).as_posix(),'bytes':len(b'fixture'),'sha256':hashlib.sha256(b'fixture').hexdigest()})
+        (runtime/'shader-overrides.json').write_text(json.dumps({'source_index_sha256':hashlib.sha256(b'fixture').hexdigest(),'files':shader_records}))
         return runtime/filename
 
     def test_native_adapter_hash_source_and_loader_mapping_are_verified(self):
@@ -77,6 +85,13 @@ class IntegrityTests(unittest.TestCase):
         report=self.root/'runtime/native-bindings.json'
         data=json.loads(report.read_text());data['module_file']='../../outside.wasm';report.write_text(json.dumps(data))
         self.assertFalse(verify(self.root)['native_adapter']['valid'])
+
+    def test_derived_shader_corruption_and_missing_sources_fail_verification(self):
+        self.native_fixture();self.assertTrue(verify(self.root)['shader_overrides']['valid'])
+        (self.root/'runtime/shaders/0930ebb7e92e9acc.wgsl').write_text('changed')
+        self.assertFalse(verify(self.root)['ready'])
+        (self.root/'runtime/shaders/14244e342d38c1bc.wgsl').unlink()
+        self.assertIn('runtime/shaders/14244e342d38c1bc.wgsl',verify(self.root)['missing'])
 
 
 if __name__ == '__main__':

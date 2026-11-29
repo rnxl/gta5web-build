@@ -36,6 +36,20 @@ test('native movement, modifiers and keyup are forwarded without flight remaps',
   h.key('keydown','KeyI','i');assert.equal(h.keys[73],128);assert.equal(h.keys[104],0);
   h.key('keyup','KeyW','w');assert.equal(h.keys[87],0);
 });
+
+test('diagnostic driving sends bounded native control holds and releases them on completion',async()=>{
+  const h=harness();h.api.setReady(true);const run=h.api.testDrive(['KeyW','KeyA'],70);
+  assert.equal(h.keys[87],128);assert.equal(h.keys[65],128);const result=await run;
+  assert.ok(result.elapsedMs>=60);assert.equal(h.keys[87],0);assert.equal(h.keys[65],0);
+  await assert.rejects(h.api.testDrive(['KeyW'],31000),/Invalid/);
+});
+
+test('diagnostic driving cancels and releases keys on fatal readiness loss or manual stop',async()=>{
+  const h=harness();h.api.setReady(true);const run=h.api.testDrive(['KeyW'],500);h.api.setReady(false);
+  await assert.rejects(run,/stopped/);assert.equal(h.keys[87],0);
+  h.api.setReady(true);const again=h.api.testDrive(['KeyW'],500);h.api.stopTestDrive();
+  assert.equal(h.keys[87],0);await assert.rejects(again,/stopped/);
+});
 test('both physical Shift keys keep the shared native modifier held',()=>{
   const h=harness();h.api.setReady(true);h.key('keydown','ShiftLeft','Shift');h.key('keydown','ShiftRight','Shift');h.key('keyup','ShiftLeft','Shift');
   assert.equal(h.keys[16],128);h.key('keyup','ShiftRight','Shift');assert.equal(h.keys[16],0);
@@ -83,7 +97,7 @@ test('mouse wheel changes weapons only while captured',async()=>{
 async function autoLaunch(search='',saved=null){
   const html=fs.readFileSync(__dirname+'/static-runtime/index.html','utf8'),script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   let destination;
-  vm.runInNewContext(script,{StandalonePerformance:performance,document:{getElementById:()=>({style:{}})},isSecureContext:true,URLSearchParams,fetch:async()=>({ok:true,json:async()=>({ready:true,total:5954,build:'test'})}),navigator:{gpu:{requestAdapter:async()=>({})},serviceWorker:{controller:{},register:async()=>{},ready:Promise.resolve()}},localStorage:{getItem:()=>saved},location:{search,replace:url=>destination=url},setTimeout});
+  vm.runInNewContext(script,{StandalonePerformance:performance,document:{getElementById:()=>({style:{}})},isSecureContext:true,URLSearchParams,fetch:async()=>({ok:true,json:async()=>({ready:true,total:5954,build:'test'})}),navigator:{gpu:{requestAdapter:async()=>({})},serviceWorker:{controller:{},register:async()=>({update:async()=>{}}),ready:Promise.resolve()}},localStorage:{getItem:()=>saved},location:{search,replace:url=>destination=url},setTimeout,clearTimeout});
   await new Promise(setImmediate);return{destination,html};
 }
 test('startup automatically enters Story Mode without a Start control',async()=>{

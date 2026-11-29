@@ -1,5 +1,9 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {frameGate,createPresenter,deadline,fetchRetry}=require('./static-runtime/game-presentation.js');
+test('shader fetch preserves the global receiver required by browser worker native fetch',async()=>{
+  const value=await fetchRetry(function(){assert.equal(this,globalThis);return Promise.resolve(new Response('shader'));},'/shader',{}, {read:'text'});
+  assert.equal(value,'shader');
+});
 function harness(options={}){
   let time=1,currentEncoder=null,configured=0,textureId=0,recovered=0;
   const submitted=[],textures=[],notifications=[],scopeErrors=[],scopes=[];

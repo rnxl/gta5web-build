@@ -5,6 +5,10 @@ faults in the JavaScript renderer, file worker and page lifecycle. It does not
 establish that every cause of a black screen in the compiled game, browser,
 graphics driver or operating system has been eliminated.
 
+The [shader and physical-display follow-up](SHADERS_AND_DISPLAY.md) repairs both
+missing MSAA compute shaders and records the later whole-PC blackout report.
+The GPU image recorder does not measure physical-screen blackouts.
+
 The reported `wasm mem malloc arena 2397 mb` line is an allocator counter.
 It is not an allocation-failure message. The downloaded engine uses memory64,
 starts with 3 GiB of linear memory and has a growth path. Cache reclamation can
@@ -80,19 +84,19 @@ browser canvas integration. [Dawn Node documentation](https://dawn.googlesource.
 
 These cases remain outside the evidence achieved in this change:
 
-- The original moving/driving flash has not been reproduced in a controlled
-  continuous browser capture. Windows computer automation stopped because it
-  could not verify the browser URL; no further browser validation ran this turn.
+- The initial pass lacked a controlled driving capture. A later browser pass
+  recorded 198 seconds / 8,961 GPU images with no near-black samples, but the
+  player reported the entire PC display going black. The physical-display issue
+  remains a separate acceptance check; see the follow-up above.
 - A lost GPU device cannot be transparently recreated with the original
   engine's live resource state. Fatal faults require an explicit reload.
   History textures cannot guarantee browser canvas retention across a driver
   reset; WebGPU makes last-image fallback after device loss optional.
   [WebGPU canvas lifecycle specification](https://www.w3.org/TR/2026/CRD-webgpu-20260109/)
-- Two upstream translated MSAA compute programs, `tiled_lightingMS` /
-  `DepthDownsampleCS_A` and `_B`, are marked failed because of nonuniform
-  `workgroupBarrier` control flow. Their source translation is not repaired by
-  this adapter. Unsupported stages and skipped effects are diagnostic counters;
-  they are not silently reclassified as correctly rendered work.
+- The two formerly missing `tiled_lightingMS` / `DepthDownsampleCS_A` and `_B`
+  programs are now repaired from exact original bytecode, preserving group
+  barriers. Forty native GPU cases verify both resource variants. Other
+  unsupported stages and skipped effects remain explicit diagnostic counters.
 - The engine's C/C++ source is absent. Native allocation leaks, script-controlled
   fades, internal streaming eviction, driver bugs and arbitrary OS resource
   exhaustion have not received a source-level fix here. The previously observed
@@ -105,7 +109,6 @@ These cases remain outside the evidence achieved in this change:
 ## Branch policy
 
 New work goes to `pre-release`. `release` retains the last accepted snapshot
-until the candidate has been exercised in the browser. The Codex branches were
-removed after verifying that their commits are preserved. GitHub's default
-branch setting must point to one of these branches before an old default branch
-can be deleted.
+until the candidate has been accepted. The Codex branches and `main` were removed
+after verifying that their commits are preserved. GitHub's default is `release`;
+the two remaining branches are `pre-release` and `release`.

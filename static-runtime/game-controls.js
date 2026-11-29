@@ -141,7 +141,24 @@
         await tap(vk.Enter||13);
       }finally{for(const char of code)Atomics.store(keys,char.charCodeAt(0),0);Atomics.store(keys,vk.Backquote||192,0);Atomics.store(keys,vk.Enter||13,0);commandBusy=false}
     }
-    const api={capture,release,sendCheat,setMenuOpen(value){menuOpen=!!value;release();if(menuOpen&&locked()){suppressPause=true;doc.exitPointerLock()}},setReady(value){ready=!!value;Atomics.store(w,FOCUS,ready&&focused()?1:0);status()},locked};
+    let driveGeneration=0;
+    async function testDrive(codes,durationMs){
+      if(!ready||!focused()||menuOpen)throw Error('Wait for the world, close the mod menu and keep this tab focused.');
+      if(commandBusy)throw Error('An input command is already running.');
+      if(!Array.isArray(codes)||!codes.length||!codes.every(code=>['KeyW','KeyA','KeyS','KeyD','Space'].includes(code))||!Number.isFinite(durationMs)||durationMs<1||durationMs>30000)throw Error('Invalid diagnostic drive input.');
+      const generation=++driveGeneration,start=performance.now();commandBusy=true;
+      try{
+        release();canvas.focus({preventScroll:true});Atomics.store(w,FOCUS,1);
+        for(const code of codes){held.add(code);Atomics.store(keys,vk[code],0x80)}
+        while(performance.now()-start<durationMs){
+          if(generation!==driveGeneration||!ready||!focused()||menuOpen)throw Error('Driving test stopped because controls or focus changed.');
+          await delay(Math.min(50,durationMs-(performance.now()-start)));
+        }
+        return {elapsedMs:performance.now()-start,codes:codes.slice()};
+      }finally{release();commandBusy=false}
+    }
+    function stopTestDrive(){driveGeneration++;release()}
+    const api={capture,release,sendCheat,testDrive,stopTestDrive,setMenuOpen(value){menuOpen=!!value;release();if(menuOpen&&locked()){suppressPause=true;doc.exitPointerLock()}},setReady(value){ready=!!value;Atomics.store(w,FOCUS,ready&&focused()?1:0);status()},locked};
     status();return api;
   }
   const api={install,controller:null};

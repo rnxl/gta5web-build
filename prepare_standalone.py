@@ -16,6 +16,10 @@ from presentation_adapter import adapt_presentation
 from io_resilience_adapter import adapt_io
 from canvas_lifecycle_adapter import adapt_loader, adapt_page
 from session_adapter import scope_engine_channels, scope_page_channels, scope_worker_channels
+from shader_overrides import install_shader_overrides
+from ms_depth_shader_adapter import adapt_ms_depth_shaders
+from frame_capture_adapter import adapt_frame_capture
+from road_spawn_adapter import adapt_road_spawn
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -157,6 +161,8 @@ def build_page(page):
                         "const isMode = (act) => act === 'story' || act === 'sandbox';")
     page = re.sub(r'const raw = "(?:\\.|[^"\\])*";', 'const raw = "";', page, count=1)
     page = re.sub(r"hudTip = 'click the game to capture the mouse[^\n]+", "hudTip = '';", page, count=1)
+    page = page.replace('''if (lowMemory) hud.textContent = 'Low-memory device (' + (navigator.deviceMemory || '?') + ' GB reported): close other tabs. If the tab shows "Aw, Snap!" or SIGILL it ran out of memory.';''',
+                        "if (lowMemory) hud.textContent = 'Loading the low graphics profile…';")
     page = page.replace("new Worker(BASE + '/loader.js')", "new Worker('/runtime/loader.js')")
     marker = '\n\t// Input tracing:'
     if 'function installInput(memory, block, hasVsync)' in page:
@@ -183,7 +189,10 @@ def build_page(page):
 <script src="/story-properties.js"></script>
 <script src="/memory-monitor.js"></script>
 <script src="/game-shell.js" defer></script>
-<script src="/game-menu.js" defer></script>''', 1)
+<script src="/screen-awake.js" defer></script>
+<script src="/game-menu.js" defer></script>
+<script src="/driving-test.js" defer></script>
+<script src="/frame-capture-page.js" defer></script>''', 1)
     page = page.replace('if (ev.data.engineMsg)', 'if (ev.data.nativeBridge) { StandaloneNative.attach(ev.data.nativeBridge); return; }\n\t\tif (ev.data.nativeError) { StandaloneNative.error(ev.data.nativeError); return; }\n\t\tif (ev.data.engineMsg)')
     page = page.replace('rscMB: +(q.get', "ioCacheMB: +(q.get('iomb') || 128),\n\t\trscMB: +(q.get")
     page = page.replace('ioCacheMB: +(q.get', 'session: window.StandaloneSession,\n\t\tioCacheMB: +(q.get')
@@ -227,7 +236,7 @@ def install_runtime(output, build):
     workers['loader.js'], workers['game.js'] = native_workers(workers['loader.js'], (original / 'game.js').read_text(encoding='utf-8'), '/runtime/' + module_name)
     # Each adapter verifies its pinned source markers. Presentation runs last so
     # its frame transaction also covers the GPU health/resource safety changes.
-    workers['wgpu_worker.js'] = adapt_presentation(adapt_gpu_health(workers['wgpu_worker.js']))
+    workers['wgpu_worker.js'] = adapt_frame_capture(adapt_ms_depth_shaders(adapt_presentation(adapt_gpu_health(workers['wgpu_worker.js']))))
     workers['io_worker.js'] = adapt_io(workers['io_worker.js'])
     workers['loader.js'] = adapt_loader(workers['loader.js'])
     workers['loader.js'], workers['game.js'] = scope_engine_channels(workers['loader.js'], workers['game.js'])
@@ -237,7 +246,21 @@ def install_runtime(output, build):
         (output / 'runtime' / name).write_text(text, encoding='utf-8')
     for source in (BASE / 'static-runtime').iterdir():
         if source.is_file():
-            shutil.copyfile(source, output / source.name)
+            if source.name=='native-worker.js':
+                (output/source.name).write_text(adapt_road_spawn(source.read_text(encoding='utf-8')),encoding='utf-8')
+            else:
+                shutil.copyfile(source, output / source.name)
+    # Retain pinned downloaded shaders byte for byte; repaired sources and their
+    # index live alongside the derived workers. Packs keep their original URLs.
+    derived_shaders = output / 'runtime/shaders'
+    derived_shaders.mkdir(exist_ok=True)
+    source_index = original / 'shaders/index.json'
+    shutil.copyfile(source_index, derived_shaders / 'index.json')
+    repaired = install_shader_overrides(derived_shaders)
+    shader_report = {'source_index_sha256': hashlib.sha256(source_index.read_bytes()).hexdigest(),
+                     'files': [{'path': file.relative_to(output).as_posix(), 'bytes':file.stat().st_size,
+                                'sha256': hashlib.sha256(file.read_bytes()).hexdigest()} for file in repaired]}
+    (output / 'runtime/shader-overrides.json').write_text(json.dumps(shader_report, indent=2), encoding='utf-8')
     (output / 'play.html').write_text(scope_page_channels(adapt_page(build_page((output / 'source-page.html').read_text(encoding='utf-8')))), encoding='utf-8')
     (output / 'models.json').write_text(json.dumps(build_catalog(output / 'data'), separators=(',', ':')), encoding='utf-8')
 

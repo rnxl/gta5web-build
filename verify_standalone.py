@@ -38,12 +38,14 @@ def verify(root, hashes=True):
         with wasm.open('rb') as source:
             valid = source.read(8) == b'\0asm\1\0\0\0'
     native = None
+    shaders = None
     if (root / 'runtime').exists():
         required = ['runtime/loader.js', 'runtime/game.js', 'runtime/wgpu_worker.js', 'runtime/io_worker.js',
                     'runtime/native-bindings.json', 'native-worker.js', 'native-client.js',
                     'game-memory.js', 'memory-monitor.js', 'script-globals.js', 'story-properties.js', 'models.json',
                     'game-controls.js', 'game-performance.js', 'game-shell.js', 'game-shell.css', 'game-menu.js',
-                    'game-presentation.js', 'gpu-health.js', 'io-resilience.js', 'canvas-lifecycle.js']
+                    'game-presentation.js', 'gpu-health.js', 'io-resilience.js', 'canvas-lifecycle.js',
+                    'gpu-frame-capture.js', 'frame-capture-page.js', 'driving-test.js', 'screen-awake.js', 'runtime/shader-overrides.json']
         for name in required:
             if not (root / name).is_file(): missing.append(name)
         native = {'valid': False, 'sha256_checked': hashes}
@@ -69,11 +71,29 @@ def verify(root, hashes=True):
                 if not native['valid']: changed.append('runtime/' + filename)
         except (OSError, ValueError, KeyError, TypeError) as error:
             native['error'] = str(error)
+        shaders = {'valid':False,'sha256_checked':hashes}
+        try:
+            report=json.loads((root/'runtime/shader-overrides.json').read_text(encoding='utf-8'))
+            expected={'runtime/shaders/index.json','runtime/shaders/0930ebb7e92e9acc.wgsl','runtime/shaders/14244e342d38c1bc.wgsl'}
+            if {r['path'] for r in report['files']}!=expected or len(report['files'])!=3:
+                raise ValueError('Unexpected derived shader paths')
+            original_index=root/'b'/lock['build']/'shaders/index.json'
+            if hashlib.sha256(original_index.read_bytes()).hexdigest()!=report['source_index_sha256']:
+                raise ValueError('Pinned shader index changed')
+            shaders['valid']=True
+            for record in report['files']:
+                file=root/record['path']
+                if not file.is_file():missing.append(record['path']);shaders['valid']=False
+                elif file.stat().st_size!=record['bytes'] or hashes and hashlib.sha256(file.read_bytes()).hexdigest()!=record['sha256']:
+                    changed.append(record['path']);shaders['valid']=False
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            shaders['error']=str(error)
     return {'build': lock['build'], 'files': len(plan), 'sha256_checked': hashes,
             'missing': missing, 'changed': changed, 'unrecorded': unrecorded,
             'wasm_signature': valid,
             'native_adapter': native,
-            'ready': not missing and not changed and not unrecorded and valid and (native is None or native['valid']),
+            'shader_overrides': shaders,
+            'ready': not missing and not changed and not unrecorded and valid and (native is None or native['valid']) and (shaders is None or shaders['valid']),
             'browser_gameplay': 'Separate browser verification required.'}
 
 

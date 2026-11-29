@@ -200,6 +200,7 @@ SYMBOLS = {
     'trainer_coords': r'^entity_commands::CommandGetEntityCoords\(',
     'trainer_forward': r'^entity_commands::CommandGetEntityForwardVector\(',
     'trainer_heading': r'^entity_commands::CommandGetEntityHeading\(',
+    'trainer_closest_vehicle_node': r'^path_commands::CommandGetClosestVehicleNodeWithHeading\(',
     'trainer_velocity': r'^entity_commands::CommandSetEntityVelocity\(',
     'trainer_delete': r'^entity_commands::CommandDeleteEntity\(',
     'trainer_create_vehicle': r'^vehicle_commands::CommandCreateVehicle\(',
@@ -214,6 +215,40 @@ SYMBOLS = {
 }
 
 
+VERIFIED_NATIVE_ABIS = {
+    'trainer_closest_vehicle_node': {
+        'signature': {'args': [126, 126, 126, 127, 125, 125], 'results': [127]},
+        'body_sha256': 'adfdb59a0565df7aef27308e1b0b8f6fcf6de43473ae928bfeb5537378beca84',
+        'abi': {
+            'parameters': ['input_scrVector_i64', 'output_Vector3_i64', 'output_heading_i64', 'nodeFlags_i32', 'zMeasureMult_f32', 'zTolerance_f32'],
+            'input_vector_float_offsets': [0, 8, 16],
+            'output_vector_float_offsets': [0, 4, 8],
+            'output_vector_write_bytes': 16,
+            'output_heading_float_offset': 0,
+            'implicit_node_flags_or': 256,
+            'callee_index': 60577,
+            'callee_body_sha256': '6d2ab49806cba8e58125fddef590260223981635a9af49a4b650666dac695c1b',
+        },
+    },
+}
+
+
+def verify_native_binding(module, public, entry):
+    """Fail closed on a recovered native's exact typed and body identity."""
+    expected = VERIFIED_NATIVE_ABIS.get(public)
+    if not expected:
+        return entry
+    if entry['signature'] != expected['signature']:
+        raise ValueError('Verified native ABI changed: ' + public)
+    digest = hashlib.sha256(module.body(entry['index'])).hexdigest()
+    if digest != expected['body_sha256']:
+        raise ValueError('Verified native body changed: ' + public)
+    callee = expected['abi']['callee_index']
+    if hashlib.sha256(module.body(callee)).hexdigest() != expected['abi']['callee_body_sha256']:
+        raise ValueError('Verified native callee changed: ' + public)
+    return {**entry, 'body_sha256': digest, 'abi': expected['abi']}
+
+
 def build_native_module(source, target, evidence):
     data = Path(source).read_bytes()
     digest = hashlib.sha256(data).hexdigest()
@@ -225,7 +260,7 @@ def build_native_module(source, target, evidence):
         found = module.find(pattern)
         if len(found) != 1:
             raise ValueError('Missing or ambiguous native: ' + public)
-        bindings[public] = found[0]
+        bindings[public] = verify_native_binding(module, public, found[0])
     hooks = module.find(r'^CCheat::DoCheats\(\)$|player_commands::SetupScriptCommands\(\)::scrWrapped_PLAYER_PED_ID::Call')
     if len(hooks) != 2:
         raise ValueError('Native update hook changed')

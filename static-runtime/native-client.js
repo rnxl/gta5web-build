@@ -20,5 +20,6 @@
   }
   function status(){return words?{ticks:Atomics.load(words,6),moneyLocked:!!(Atomics.load(words,7)&1),pigeonGun:!!(Atomics.load(words,7)&2),pigeons:Atomics.load(words,20),wallets:[16,17,18].map(i=>Atomics.load(words,i)),arenaMiB:Atomics.load(words,24)?Atomics.load(words,22):null,inUseMiB:Atomics.load(words,24)?Atomics.load(words,23):null,properties:Atomics.load(words,29)?{owned:Atomics.load(words,26),controllerOwned:Atomics.load(words,27),stats:Atomics.load(words,28),storageOwned:Atomics.load(words,31),canUndo:!!Atomics.load(words,30),owners:Array.from({length:16},(_,i)=>Atomics.load(words,32+i))}:null}:null}
   function hash(text){let h=0;for(const c of text.toLowerCase()){h=(h+c.charCodeAt(0))>>>0;h=(h+(h<<10))>>>0;h^=h>>>6}h=(h+(h<<3))>>>0;h^=h>>>11;return(h+(h<<15))|0}
-  root.StandaloneNative={attach,error,run,status,hash};
+  async function position(){await run(13);const view=new DataView(memory.buffer);return {sequence:Atomics.load(words,48),ped:Atomics.load(words,49),position:[0,8,16].map(n=>view.getFloat64(block+1024+n,true))}}
+  root.StandaloneNative={attach,error,run,status,hash,position};
 })(window);

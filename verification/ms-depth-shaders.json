@@ -1,0 +1,497 @@
+{
+  "passed": true,
+  "evidence": "exercised: native Dawn D3D12 compute output compared with an independent executor of the original numbered DXBC instructions; browser gameplay is separate",
+  "adapter": {
+    "vendor": "intel",
+    "device": "intel-r-iris-r-xe-graphics",
+    "description": "D3D12 driver version 32.0.101.7085"
+  },
+  "checks": [
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "float",
+      "mode": 0,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "float",
+      "mode": 1,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 4,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "float",
+      "mode": 3,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 0,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 1,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 2,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 3,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 8,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "float",
+      "mode": 1,
+      "aa": 4,
+      "screen": [
+        0,
+        0
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "depth",
+      "mode": 0,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "depth",
+      "mode": 1,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 4,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "depth",
+      "mode": 3,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 0,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 1,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 2,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 3,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 8,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "0930ebb7e92e9acc",
+      "depthType": "depth",
+      "mode": 1,
+      "aa": 4,
+      "screen": [
+        0,
+        0
+      ],
+      "tiles": 4,
+      "comparedComponents": 16
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "float",
+      "mode": 0,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "float",
+      "mode": 1,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 4,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "float",
+      "mode": 3,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 0,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 1,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 2,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 3,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "float",
+      "mode": 2,
+      "aa": 8,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "float",
+      "mode": 1,
+      "aa": 4,
+      "screen": [
+        0,
+        0
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "depth",
+      "mode": 0,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "depth",
+      "mode": 1,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 4,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "depth",
+      "mode": 3,
+      "aa": 4,
+      "screen": [
+        32,
+        24
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 0,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 1,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 2,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 3,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "depth",
+      "mode": 2,
+      "aa": 8,
+      "screen": [
+        21,
+        19
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    },
+    {
+      "hash": "14244e342d38c1bc",
+      "depthType": "depth",
+      "mode": 1,
+      "aa": 4,
+      "screen": [
+        0,
+        0
+      ],
+      "tiles": 12,
+      "comparedComponents": 48
+    }
+  ],
+  "unexpectedErrors": [],
+  "shaderSha256": {
+    "0930ebb7e92e9acc": "0792bf32c647812b1e2ed8aa63b53941bae283bcd0526f2b7076d775c82d6533",
+    "14244e342d38c1bc": "bf50a2a72be53ffab8b17ae985f10def8620f50115b27e70e47d2b8bb62be534"
+  },
+  "componentsCompared": 1280
+}

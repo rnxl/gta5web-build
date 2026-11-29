@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "at": "2026-11-29T11:02:25.555Z",
+  "page": "/play.html",
+  "profile": "balanced",
+  "faults": [
+    {
+      "source": "io",
+      "kind": "worker-rejection",
+      "severity": "error",
+      "message": "Failed to execute 'fetch' on 'WorkerGlobalScope': Illegal invocation",
+      "at": 1795950069704,
+      "fatal": true
+    },
+    {
+      "source": "gpu",
+      "kind": "upstream-io",
+      "severity": "error",
+      "message": "Failed to execute 'fetch' on 'WorkerGlobalScope': Illegal invocation",
+      "at": 1795950069705,
+      "fatal": true
+    }
+  ],
+  "events": [
+    {
+      "source": "io",
+      "kind": "worker-rejection",
+      "severity": "error",
+      "message": "Failed to execute 'fetch' on 'WorkerGlobalScope': Illegal invocation",
+      "at": 1795950066027,
+      "fatal": true
+    },
+    {
+      "source": "gpu",
+      "kind": "upstream-io",
+      "severity": "error",
+      "message": "Failed to execute 'fetch' on 'WorkerGlobalScope': Illegal invocation",
+      "at": 1795950066028,
+      "fatal": true
+    },
+    {
+      "source": "io",
+      "kind": "worker-rejection",
+      "severity": "error",
+      "message": "Failed to execute 'fetch' on 'WorkerGlobalScope': Illegal invocation",
+      "at": 1795950069704,
+      "fatal": true
+    },
+    {
+      "source": "gpu",
+      "kind": "upstream-io",
+      "severity": "error",
+      "message": "Failed to execute 'fetch' on 'WorkerGlobalScope': Illegal invocation",
+      "at": 1795950069705,
+      "fatal": true
+    }
+  ],
+  "metrics": {
+    "gpuHealth": {
+      "fatal": true,
+      "epoch": 2,
+      "frameInvalid": true,
+      "lastFault": {
+        "kind": "upstream-io",
+        "message": "Failed to execute 'fetch' on 'WorkerGlobalScope': Illegal invocation",
+        "at": 4062.3099999949336
+      }
+    },
+    "ioBytes": 0,
+    "ioBudget": 134217728,
+    "ioScheduler": {
+      "active": 0,
+      "speculative": 0,
+      "low": 0,
+      "queuedDemand": 0,
+      "queuedHint": 0,
+      "queuedLow": 0
+    },
+    "ioRetries": 4,
+    "ioReadFailures": 0
+  },
+  "memory": {
+    "arenaMiB": null,
+    "inUseMiB": null,
+    "ioBytes": 0,
+    "ioBudget": 134217728,
+    "gpuArenaBytes": 0,
+    "gpuRetiredBytes": 0,
+    "lastError": "",
+    "fps": 0,
+    "framesHeld": 0,
+    "ioScheduler": {
+      "active": 0,
+      "speculative": 0,
+      "low": 0,
+      "queuedDemand": 0,
+      "queuedHint": 0,
+      "queuedLow": 0
+    },
+    "ioRetries": 4,
+    "ioReadFailures": 0,
+    "linearMiB": 3072
+  },
+  "verification": "Observed events and counters; not proof that every possible rendering failure has been eliminated."
+}

@@ -1,0 +1,70 @@
+{
+  "date": "2026-11-29",
+  "build": "d045dd0637",
+  "regression_checks": {
+    "node": 175,
+    "python": 71,
+    "total": 246
+  },
+  "shader_repairs": {
+    "hashes": [
+      "0930ebb7e92e9acc",
+      "14244e342d38c1bc"
+    ],
+    "native_gpu_cases": 40,
+    "compared_tiles": 320,
+    "compared_float_components": 1280,
+    "report": "ms-depth-shaders.json",
+    "provenance": "../shader_overrides/provenance.json"
+  },
+  "first_browser_pass": {
+    "profile": "balanced",
+    "recording": "driving-balanced-frames.json",
+    "native_motion": "driving-balanced-motion.json",
+    "elapsed_ms": 198382.64499999583,
+    "published": 8961,
+    "sampled": 8961,
+    "coverage_percent": 100,
+    "near_black": 0,
+    "dropped": 0,
+    "failed": 0,
+    "path_metres_from_native_samples": 328.28,
+    "native_drive_runs": 7,
+    "runtime_faults": [],
+    "physical_blackouts_user_reported": true,
+    "physical_display_verified_stable": false
+  },
+  "display_investigation": {
+    "whole_pc_blackout_reported": true,
+    "gpu_probe_does_not_measure_physical_display": true,
+    "reviewed_event_log_hours": 3,
+    "matching_driver_resets_or_compositor_crashes": 0,
+    "idle_modern_standby_then_mouse_wake_observed": true,
+    "on_battery": true,
+    "battery_display_timeout_seconds": 240,
+    "windows_settings_modified": false,
+    "screen_wake_lock_accepted_in_game_free_browser_check": true,
+    "physical_observation": "pending 300-second interval and player feedback"
+  },
+  "branches": {
+    "default": "release",
+    "remaining": [
+      "pre-release",
+      "release"
+    ],
+    "removed": [
+      "main",
+      "codex/fix-local-startup",
+      "codex/standalone-wasm"
+    ],
+    "history_preserved_in_release": true,
+    "canonical_remote": "https://github.com/rnxl/gta5web.git"
+  },
+  "native_wasm": {
+    "source_sha256": "c6445914eec76d7c63fe3893ce8e319a9af623a52cb0862cb30989274d4b26c9",
+    "output_sha256": "ad9ee7ca7beae5836da39474db6be2c0a0b76481b518131fec0af2086d1088cc",
+    "wabT_validation_exit_code": 0
+  },
+  "package_report": "shader-followup-package-integrity.json",
+  "physical_screen_flashing_resolved": false
+}

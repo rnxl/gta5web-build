@@ -19,6 +19,7 @@ async function verify() {
   const health = createHealth({report: event => faults.push(event)});
   device.lost.then(info => health.fault('device-lost', info.message || info.reason, {fatal: true}));
   const bufferVerification=await require('./verify_gpu_buffers.cjs')(device);
+  const frameCaptureVerification=await require('./verify_frame_capture.cjs')(device);
   const canvas = {width: 8, height: 8};
   let surface = null, configurations = 0, pendingEncoder = null;
   const format = 'rgba8unorm';
@@ -112,7 +113,7 @@ async function verify() {
     inputs:Object.fromEntries(['static-runtime/game-presentation.js','static-runtime/gpu-health.js','standalone/runtime/wgpu_worker.js'].map(file=>
       [file,crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,file))).digest('hex')])),
     runtime:'webgpu@0.6.2',backend:'d3d12',adapter:{vendor:info.vendor,architecture:info.architecture,device:info.device,description:info.description},
-    checks,bufferVerification,configurations,finalPresentation,faults:faults.map(e=>({kind:e.kind,message:e.message})),
+    checks,bufferVerification,frameCaptureVerification,configurations,finalPresentation,faults:faults.map(e=>({kind:e.kind,message:e.message})),
     unexpectedErrors:unexpected};
 }
 verify().then(report=>{

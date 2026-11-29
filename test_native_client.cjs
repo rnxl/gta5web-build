@@ -4,13 +4,18 @@ function client(tick){
   const window={dispatchEvent:()=>{}},document={body:{dataset:{}}};
   vm.runInNewContext(fs.readFileSync('static-runtime/native-client.js','utf8'),{
     window,document,CustomEvent:class{},Int32Array,Atomics,performance:{now:()=>time},
-    setTimeout:resolve=>queueMicrotask(()=>{time+=40;tick?.(words);resolve()})
+    setTimeout:resolve=>queueMicrotask(()=>{time+=40;tick?.(words,memory);resolve()})
   });
   return {api:window.StandaloneNative,words,attach:()=>window.StandaloneNative.attach({memory,block:1024,version:1})};
 }
 test('client waits for a real bridge and reads acknowledged results',async()=>{
   const c=client(w=>{w[5]=123;Atomics.store(w,0,3)});
   await assert.rejects(c.api.run(1),/still loading/);c.attach();assert.equal(await c.api.run(2,42),123);assert.equal(c.words[0],0);assert.equal(c.words[2],42);
+});
+
+test('position readback waits for native acknowledgement and reads the isolated double-precision coordinates',async()=>{
+  const c=client((w,memory)=>{assert.equal(w[1],13);const v=new DataView(memory.buffer);[10.5,-200.25,31].forEach((n,i)=>v.setFloat64(2048+i*8,n,true));w[48]=7;w[49]=42;w[5]=42;Atomics.store(w,0,3)});
+  c.attach();const p=await c.api.position();assert.equal(p.sequence,7);assert.equal(p.ped,42);assert.deepEqual([...p.position],[10.5,-200.25,31]);
 });
 test('client rejects overlapping requests and preserves the first request arguments',async()=>{
   const c=client(w=>{w[5]=9;Atomics.store(w,0,3)});c.attach();const first=c.api.run(2,42);await assert.rejects(c.api.run(4,17),/still running/);assert.equal(await first,9);assert.equal(c.words[2],42);

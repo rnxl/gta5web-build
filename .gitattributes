@@ -1,0 +1,3 @@
+# Keep the hashed disassembly witnesses in their recorded LF form and retain
+# the original disassembler's spacing.
+shader_overrides/*.asm text eol=lf whitespace=-blank-at-eol

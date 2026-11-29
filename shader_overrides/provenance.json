@@ -1,0 +1,118 @@
+{
+  "purpose": "Restore the two missing tiled_lightingMS compute shaders from exact pinned original bytecode while preserving all group synchronization and reduction instructions.",
+  "carrier": {
+    "path": "standalone/data/common/shaders/win32_40/tiled_lightingMS.fxc",
+    "bytes": 83835,
+    "sha256": "3875f132fce724c8449cd944524d52d7b0d7f07b2a21d141e567221ad4aa7a9f"
+  },
+  "disassembler": {
+    "provider": "Microsoft Windows System32/d3dcompiler_47.dll",
+    "function": "D3DDisassemble",
+    "flags": 4,
+    "version": "10.0.26100.9974 (WinBuild.160101.0800)",
+    "sha256": "81494adc53aae6a9b2cda729da5d20b0d15bffcb663dff7ae0242cab2e1f1a58",
+    "documentation": "https://learn.microsoft.com/en-us/windows/win32/api/d3dcompiler/nf-d3dcompiler-d3ddisassemble",
+    "reproduce": "runtime/python.exe shader_overrides/recover.py",
+    "textNormalization": "UTF-8, LF newlines"
+  },
+  "shaders": {
+    "0930ebb7e92e9acc": {
+      "program": "DepthDownsampleCS_A",
+      "identity": "FNV-1a64 over the entire embedded DXBC blob",
+      "offset": 68906,
+      "bytes": 5144,
+      "dxbcSha256": "a85cf0e7bb6ca8b884a4d4243466102cdbee83852ebdaef6dcc9e6ebda881899",
+      "disassembly": "0930ebb7e92e9acc.asm",
+      "disassemblySha256": "0505fa296edfab39e11e59eb67f1db7fe2e406ef4140e97722796233919237cc",
+      "workgroup": [
+        16,
+        16,
+        4
+      ],
+      "pixelTile": [
+        16,
+        16
+      ],
+      "renderedWgslSha256": "0792bf32c647812b1e2ed8aa63b53941bae283bcd0526f2b7076d775c82d6533"
+    },
+    "14244e342d38c1bc": {
+      "program": "DepthDownsampleCS_B",
+      "identity": "FNV-1a64 over the entire embedded DXBC blob",
+      "offset": 74984,
+      "bytes": 5144,
+      "dxbcSha256": "f1c52f3a9d74090ed4fc5be788a46c00ee00b4a12bfaa7d8b21a0d8728a75f09",
+      "disassembly": "14244e342d38c1bc.asm",
+      "disassemblySha256": "90c3db7a52aa2619d28ba176ee2eb20c2c5a9bac7ad7dd14457ee509e7e5c23e",
+      "workgroup": [
+        8,
+        8,
+        16
+      ],
+      "pixelTile": [
+        8,
+        8
+      ],
+      "renderedWgslSha256": "bf50a2a72be53ffab8b17ae985f10def8620f50115b27e70e47d2b8bb62be534"
+    }
+  },
+  "bindings": {
+    "2": "Original cb2[20]; uint AA sample count is raw bits of element19.x",
+    "10": "Original cb10[4]; uint screen resolution is raw bits of element3.xy",
+    "11": "Original cb11[18]; projection conversion uses element17.zw",
+    "39": "Original t7: multisampled float depth x, or a directly sampled multisampled depth aspect selected by actual resource type",
+    "40": "Original t8: multisampled G-buffer x and w",
+    "161": "Original u1: one output float4 per pixel tile, with actual storage format specialized by the existing worker"
+  },
+  "instructionMapping": [
+    {
+      "dxbc": "0..3",
+      "wgsl": "Compute local linear lane from local.xyz and tile area; compute global pixel from group.xy and local.xy."
+    },
+    {
+      "dxbc": "4..9",
+      "wgsl": "Uniform lane count is min(raw uint cb2[19].x,4)*tileArea; per-lane bounds check uses screenRes and local.z<sampleCount."
+    },
+    {
+      "dxbc": "10..24",
+      "wgsl": "Load reversed depth 1-texture.x and G-buffer.xw. Integer multiply by 0/1 becomes an exact bitwise select. Background and out-of-bounds sentinels retain their original bit patterns."
+    },
+    {
+      "dxbc": "25..27",
+      "wgsl": "Initialize all six words of each lane in the original 24KiB atomic workgroup array. sync_g_t becomes an unconditional workgroupBarrier()."
+    },
+    {
+      "dxbc": "28..38",
+      "wgsl": "Start stride at uniform laneCount>>1. Keep the exact unsigned comparison, partner index, and floor-halving tree, including non-power-of-two sample-count behavior."
+    },
+    {
+      "dxbc": "39..48",
+      "wgsl": "Keep original atomic unsigned min/max operations over the float bit patterns for all five reduced fields."
+    },
+    {
+      "dxbc": "49..56",
+      "wgsl": "Keep the sixth-field background-count addition, every original sync_g_t, and the uniform unsigned right shift. No barrier validation is disabled."
+    },
+    {
+      "dxbc": "57..66",
+      "wgsl": "Only lane0 loads final min/max, applies projection.z/(depth+projection.w), compares background count with uniform laneCount, selects (-1,0) for an all-background tile, and stores one float4."
+    }
+  ],
+  "rootCause": "The earlier register-machine conversion reused mutable private register r1 for both divergent values and a uniform reduction stride. Tint conservatively classified the loop control as nonuniform. The original bytecode computes the stride solely from cb2[19].x. Naming and preserving that independent uniform value fixes the false dependency without dropping any barrier.",
+  "resourceCompatibilityFix": "The original generic depth-as-float proxy has sampleCount1. The shader-specific worker adapter directly samples real multisampled depth textures, adds correct depth-MS reflection, and keeps float-MS and depth-MS compute cache entries distinct. Nondepth multisampled resources retain the original float input type.",
+  "verification": {
+    "python": "runtime/python.exe -m unittest test_shader_overrides.py",
+    "worker": "node --test test_ms_depth_worker.cjs",
+    "nativeGpu": "node verify_ms_depth_shaders.cjs",
+    "report": "verification/ms-depth-shaders.json",
+    "nativeCases": 40,
+    "nativeTilesCompared": 320,
+    "nativeFloatComponentsCompared": 1280,
+    "reference": "Independent interpreter executes every numbered instruction from the committed D3DDisassemble witness with per-lane register state, unsigned atomics, original branches, and barrier convergence checks. It does not execute or emulate the replacement WGSL.",
+    "limits": "Real native GPU execution covered synthetic exact-binary-fraction inputs and both float/depth multisample resources. Browser gameplay, other GPUs, and equivalence over every possible floating-point bit pattern remain separate checks. WebGPU supports actual sampleCount4; AA parameter values0/1/2/3/4/8 were tested against that texture with out-of-bounds loads retaining zero semantics."
+  },
+  "integration": {
+    "index": "Copy only pinned index.json into runtime/shaders; call install_shader_overrides there before manifest/hashing.",
+    "routing": "adapt_ms_depth_shaders routes runtime index and marked overrides only; packs and ordinary WGSL/fallback remain pinned.",
+    "worker": "Apply adapt_ms_depth_shaders after adapt_presentation."
+  }
+}

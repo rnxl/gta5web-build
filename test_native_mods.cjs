@@ -21,7 +21,7 @@ function engine(){
   const words=new Int32Array(memory.buffer,1024,64);
   function pump(ms=10){time+=ms;imports.emscripten_get_now()}
   function request(op,arg=0,value=0){words[1]=op;words[2]=arg;words[3]=value;words[13]=0;Atomics.store(words,0,1);pump();return words[0]}
-  return {api,ex,words,stats,deleted,vehicles,birds,entered,released,messages,pump,request,setActive:v=>active=v,setLoaded:v=>loaded=v,setShooting:v=>shooting=v};
+  return {api,ex,words,memory,stats,deleted,vehicles,birds,entered,released,messages,pump,request,setActive:v=>active=v,setLoaded:v=>loaded=v,setShooting:v=>shooting=v};
 }
 test('direct money writes all three offline stats, reads them back and refills only while enabled',()=>{
   const e=engine();assert.equal(e.request(1,0,1),3);assert.equal(e.words[5],3);assert.deepEqual([...e.words.slice(16,19)],[2e9,2e9,2e9]);
@@ -35,6 +35,11 @@ test('native queue waits for active script context; idle hook polling is throttl
 test('vehicle spawner waits for model streaming, uses padded native vectors, and enters the driver seat',()=>{
   const e=engine();e.setLoaded(false);assert.equal(e.request(2,123,1),1);assert.equal(e.vehicles.length,0);e.setLoaded(true);e.pump();
   assert.equal(e.words[0],3);assert.deepEqual(e.vehicles[0],[123,[10,25,30.5],90,0,0,0]);assert.deepEqual(e.entered[0],[42,101,-1]);assert.deepEqual(e.released,[123]);
+});
+
+test('driving telemetry reads real native player coordinates into an isolated mailbox region',()=>{
+  const e=engine();e.words[32]=77;assert.equal(e.request(13),3);assert.equal(e.words[5],42);assert.equal(e.words[48],1);assert.equal(e.words[49],42);
+  const v=new DataView(e.memory.buffer);assert.deepEqual([0,8,16].map(n=>v.getFloat64(1024+1024+n,true)),[10,20,30]);assert.equal(e.words[32],77);
 });
 test('invalid models and streaming timeouts return failures without creating entities',()=>{
   const e=engine();assert.equal(e.request(2,-1),-1);assert.equal(e.vehicles.length,0);e.setLoaded(false);e.request(2,123);e.pump(21000);assert.equal(e.words[0],-1);assert.equal(e.vehicles.length,0);

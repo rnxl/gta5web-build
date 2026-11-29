@@ -29,7 +29,7 @@
 @fragment fn fs(o:Out)->@location(0) vec4f {
   let d=textureDimensions(src);let p=clamp(vec2i(o.uv*vec2f(d)),vec2i(0),vec2i(d)-vec2i(1));return textureLoad(src,p,0);
 }`;
-  function createPresenter({device,canvas,context,format,encoder,flush,health,notify=()=>{},strictSkippedDraws=false,now=()=>performance.now(),scopeTimeoutMs=30000,maxHistoryBytes=32*1048576,textureUsage=root.GPUTextureUsage}={}){
+  function createPresenter({device,canvas,context,format,encoder,flush,health,notify=()=>{},onCommit=()=>{},strictSkippedDraws=false,now=()=>performance.now(),scopeTimeoutMs=30000,maxHistoryBytes=32*1048576,textureUsage=root.GPUTextureUsage}={}){
     const gate=frameGate({strictSkippedDraws,now});
     let front=null,back=null,pipeline=null,layout=null,scopeOpen=false,configured=false,lastNotification='',injected=null;
     const supportsScopes=typeof device.pushErrorScope==='function'&&typeof device.popErrorScope==='function';
@@ -103,6 +103,7 @@
         if(accepted&&valid&&!health?.snapshot().fatal&&!health?.snapshot().frameInvalid){
           if(await publish(candidate)){
             const old=front;front=candidate;back=old;gate.committed();health?.recovered();
+            try{onCommit({texture:front.texture,width:front.width,height:front.height,sequence:gate.snapshot().published,time:now()})}catch{} // Optional diagnostics cannot fail presentation.
           }else {gate.reject('canvas-validation-error');await restore()}
         }else {if(accepted)gate.reject('gpu-error');if(front&&(canvas.width!==front.width||canvas.height!==front.height))await restore()}
       }catch(error){gate.reject('presentation-failed');fault('presentation-failed',error);try{flush('failed-candidate')}catch{}await finishScope();await restore()}
@@ -125,7 +126,7 @@
         // Reading the body inside this retry makes a truncated or stalled body
         // retryable; returning response headers alone cannot provide that.
         return await deadline((async()=>{
-          response=await fetcher(url,{...init,signal:control.signal});
+          response=await fetcher.call(root,url,{...init,signal:control.signal});
           if(!response.ok){const error=Error('Shader asset HTTP '+response.status+': '+url);if(response.status<500&&![408,429].includes(response.status))error.permanent=true;throw error}
           if(!options.read)return response;
           if(!['text','arrayBuffer'].includes(options.read))throw Object.assign(Error('Unsupported shader response reader'),{permanent:true});

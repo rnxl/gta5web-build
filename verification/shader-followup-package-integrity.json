@@ -1,0 +1,20 @@
+{
+  "build": "d045dd0637",
+  "files": 5954,
+  "sha256_checked": true,
+  "missing": [],
+  "changed": [],
+  "unrecorded": [],
+  "wasm_signature": true,
+  "native_adapter": {
+    "valid": true,
+    "sha256_checked": true,
+    "module_file": "game-ad9ee7ca7beae5836da39474db6be2c0a0b76481b518131fec0af2086d1088cc.wasm"
+  },
+  "shader_overrides": {
+    "valid": true,
+    "sha256_checked": true
+  },
+  "ready": true,
+  "browser_gameplay": "Separate browser verification required."
+}

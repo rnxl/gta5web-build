@@ -66,6 +66,12 @@ embedded preview rejects capture. Native PC key codes, mouse-button ordering,
 relative mouse movement and wheel input go to the engine. Held controls are
 cleared on focus loss. The upstream XMR donation prompt is removed.
 
+**Keep screen awake while playing** requests a browser screen wake lock while
+the page is visible. Its status shows whether the request is held or unavailable.
+Hiding or closing the page releases it. This leaves Windows power settings
+unchanged. [SHADERS_AND_DISPLAY.md](SHADERS_AND_DISPLAY.md) distinguishes GPU
+image verification from the reported physical-screen blackouts.
+
 **Mod menu**, or **Insert**, opens Browser Trainer with direct money, vehicle,
 morph and pigeon-gun mods, classic cheats and Balanced / Smooth / Quality
 profiles. Idle file reads expire and fully free GPU arenas are reclaimed after

@@ -1,4 +1,9 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
+test('I/O retry invokes native worker fetch with its global receiver',async()=>{
+  const io=require('./static-runtime/io-resilience.js');
+  const response=await io.fetchRetry('/asset',{}, {fetcher:function(){assert.equal(this,globalThis);return Promise.resolve(new Response('ok'));}});
+  assert.equal(await response.text(),'ok');
+});
 const io=require('./static-runtime/io-resilience.js');
 const response=(text,start=0,end=text.length-1,total=text.length)=>new Response(text,{status:206,headers:{'Content-Range':`bytes ${start}-${end}/${total}`}});
 test('strict range recovery retries a truncated body and returns only complete validated bytes',async()=>{

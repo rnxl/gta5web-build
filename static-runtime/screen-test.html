@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA5Web display stability check</title>
+<style>body{margin:0;background:#202735;color:#edf3ff;font:18px/1.6 system-ui}main{max-width:760px;margin:50px auto;padding:24px}h1{line-height:1.2}.bands{display:grid;grid-template-columns:repeat(4,1fr);height:120px;border:2px solid #fff;margin:25px 0}.bands i:nth-child(1){background:#eee}.bands i:nth-child(2){background:#d25454}.bands i:nth-child(3){background:#55ac79}.bands i:nth-child(4){background:#558cd8}a{color:#c4dafa}#game-mode-bar{padding:12px;background:#111923}#screen-test-time{font-weight:700}</style>
+<script src="/screen-awake.js" defer></script>
+<header id="game-mode-bar"></header>
+<main><h1>Display stability check</h1>
+<p>The game and its WebGPU renderer are stopped on this page. Keep this preview visible while checking whether the entire PC display still goes black.</p>
+<p id="screen-test-time" role="status">Visible observation time: 0 seconds</p>
+<div class="bands" aria-label="Static white, red, green and blue test bands"><i></i><i></i><i></i><i></i></div>
+<p>The screen-awake status above reports whether the browser accepted the request. A held request addresses idle display sleep; it does not establish that a graphics-driver or display fault is fixed.</p>
+<a href="/index.html?mode=sandbox&amp;profile=smooth&amp;diagnostics=1">Return to the Smooth driving test</a>
+</main>
+<script>let visibleMs=0,last=performance.now();setInterval(()=>{const now=performance.now();if(document.visibilityState==='visible')visibleMs+=now-last;last=now;document.getElementById('screen-test-time').textContent='Visible observation time: '+Math.floor(visibleMs/1000)+' seconds'+(visibleMs>=300000?' · five-minute check reached':' · target 300 seconds')},1000);</script>
+</html>

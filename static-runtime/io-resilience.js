@@ -16,7 +16,7 @@
     if(external?.aborted)abort();else external?.addEventListener('abort',abort,{once:true});
     const cleanup=()=>external?.removeEventListener('abort',abort);
     let response;
-    try{response=await timeout(()=>options.fetcher(url,{...init,signal:control.signal}),options.timeoutMs,()=>control.abort())}
+    try{response=await timeout(()=>options.fetcher.call(root,url,{...init,signal:control.signal}),options.timeoutMs,()=>control.abort())}
     catch(error){cleanup();throw error}
     if(!response.body){cleanup();return response}
     const reader=response.body.getReader();

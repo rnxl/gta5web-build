@@ -1,0 +1,72 @@
+// Direct translation of DXBC instructions 0..66, documented in provenance.json.
+// The only A/B differences are the original workgroup and pixel-tile sizes.
+// Keep every sync_g_t as a workgroupBarrier; the reduction count is uniform.
+struct CB2 { values: array<vec4<f32>, 20u>, }
+struct CB10 { values: array<vec4<f32>, 4u>, }
+struct CB11 { values: array<vec4<f32>, 18u>, }
+@group(0u) @binding(2u) var<uniform> misc: CB2;
+@group(0u) @binding(10u) var<uniform> tiled: CB10;
+@group(0u) @binding(11u) var<uniform> lighting: CB11;
+@group(0u) @binding(39u) var depth: texture_multisampled_2d<f32>;
+@group(0u) @binding(40u) var gbuffer: texture_multisampled_2d<f32>;
+@group(0u) @binding(161u) var output: texture_storage_2d<rgba32float, write>;
+var<workgroup> reduction: array<atomic<u32>, 6144u>;
+
+@compute @workgroup_size(__TILE__u, __TILE__u, __LAYERS__u)
+fn main(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_id) local: vec3<u32>) {
+  // 0..9: lane address, screen coordinate, and uniform active-lane count.
+  let lane = local.z * __PIXELS__u + local.y * __TILE__u + local.x;
+  let pixel = group.xy * __TILE__u + local.xy;
+  let samples = bitcast<u32>(misc.values[19u].x);
+  let laneCount = min(samples, 4u) * __PIXELS__u;
+  let screen = bitcast<vec2<u32>>(tiled.values[3u].xy);
+  var value = vec4<f32>(1073741824.0, 0.0, 0.0, 0.0);
+  var tail = vec2<u32>(bitcast<u32>(1073741824.0), 0u);
+  // 10..24: texture x depth, G-buffer x/w, bitwise integer masking.
+  if(all(pixel < screen) && local.z < samples) {
+    let z = 1.0 - textureLoad(depth, vec2<i32>(pixel), i32(local.z)).x;
+    let material = textureLoad(gbuffer, vec2<i32>(pixel), i32(local.z)).xw;
+    let occupied = z < 1.0;
+    let masked = select(vec2<u32>(0u), bitcast<vec2<u32>>(material), occupied);
+    let background = select(1u, 0u, occupied);
+    value = vec4<f32>(z, z, bitcast<vec2<f32>>(masked));
+    tail = vec2<u32>(masked.y, background);
+  }
+  // 25..27: all 1024 lanes initialize all six original TGSM words.
+  let base = lane * 6u;
+  let words = bitcast<vec4<u32>>(value);
+  atomicStore(&reduction[base], words.x);
+  atomicStore(&reduction[base + 1u], words.y);
+  atomicStore(&reduction[base + 2u], words.z);
+  atomicStore(&reduction[base + 3u], words.w);
+  atomicStore(&reduction[base + 4u], tail.x);
+  atomicStore(&reduction[base + 5u], tail.y);
+  workgroupBarrier();
+  // 28..56: original integer tree (including floor-halving for odd counts).
+  // Unlike the failed register-machine translation, this loop bound never
+  // shares a variable with divergent depth/material registers.
+  var stride = laneCount >> 1u;
+  loop {
+    if(stride == 0u) { break; }
+    if(lane < stride) {
+      let other = (lane + stride) * 6u;
+      _ = atomicMin(&reduction[base], atomicLoad(&reduction[other]));
+      _ = atomicMax(&reduction[base + 1u], atomicLoad(&reduction[other + 1u]));
+      _ = atomicMax(&reduction[base + 2u], atomicLoad(&reduction[other + 2u]));
+      _ = atomicMax(&reduction[base + 3u], atomicLoad(&reduction[other + 3u]));
+      _ = atomicMin(&reduction[base + 4u], atomicLoad(&reduction[other + 4u]));
+      atomicStore(&reduction[base + 5u], atomicLoad(&reduction[base + 5u]) + atomicLoad(&reduction[other + 5u]));
+    }
+    workgroupBarrier();
+    stride >>= 1u;
+  }
+  // 57..66: projection conversion and all-background marker, one store/tile.
+  if(lane == 0u) {
+    let range = bitcast<vec2<f32>>(vec2<u32>(atomicLoad(&reduction[0u]), atomicLoad(&reduction[1u])));
+    let projection = lighting.values[17u];
+    let distance = vec2<f32>(projection.z) / (range + vec2<f32>(projection.w));
+    let material = bitcast<vec2<f32>>(vec2<u32>(atomicLoad(&reduction[2u]), atomicLoad(&reduction[3u])));
+    let allBackground = atomicLoad(&reduction[5u]) == laneCount;
+    textureStore(output, vec2<i32>(group.xy), vec4<f32>(distance, select(material, vec2<f32>(-1.0, 0.0), allBackground)));
+  }
+}

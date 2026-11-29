@@ -38,7 +38,13 @@ no engine log line for 30 seconds. No playable world was observed.
 
 The experimental local online route returned the upstream's **HTTP 522**.
 Separate HTTP requests for the live manifest and supporting scripts returned
-403 or timed out. A request to the archived WASM URL returned a WebAssembly
+403 or timed out. Subsequent requests using the browser's headers succeeded:
+the local online route loaded the current engine, manifest, shaders and game
+data. The low-memory/two-core/no-persistent-cache launch passed archive mounting
+and reached first-frame initialization, with more than 260 MB streamed. World
+rendering and movement were not yet observed at this checkpoint.
+
+A request to the archived WASM URL returned a WebAssembly
 header, but the entire binary and its hash were not validated. That header
 does not establish that the matching archived snapshot remains available.
 

@@ -147,7 +147,27 @@ def build_page(page):
         raise ValueError('Live rendezvous configuration changed')
     page = page.replace("const isMode = (act) => act === 'story' || act === 'sandbox' || act === 'multi';",
                         "const isMode = (act) => act === 'story' || act === 'sandbox';")
-    page = page.replace('<head>', '<head>\n<script>if (!navigator.serviceWorker?.controller || !crossOriginIsolated) location.replace(\"/index.html\" + location.search);</script>', 1)
+    page = re.sub(r'const raw = "(?:\\.|[^"\\])*";', 'const raw = "";', page, count=1)
+    page = re.sub(r"hudTip = 'click the game to capture the mouse[^\n]+", "hudTip = '';", page, count=1)
+    marker = '\n\t// Input tracing:'
+    if 'function installInput(memory, block, hasVsync)' in page:
+        start = page.index(marker, page.index('function installInput(memory, block, hasVsync)'))
+        end = page.index('\n</script>', start)
+        if not page[start:end].rstrip().endswith('}'):
+            raise ValueError('Unexpected upstream input-function ending')
+        page = page[:start] + '''
+    const trace = (msg) => postLog('[page input] ' + msg);
+    window.StandaloneInput.controller = window.StandaloneInput.install({
+        canvas, keys, words: w, text: U16, vk: VK, size: () => [W, H], trace
+    });
+    window.dispatchEvent(new CustomEvent('standalone:input-ready'));
+}
+''' + page[end:]
+    page = page.replace('<head>', '''<head>
+<script>if (!navigator.serviceWorker?.controller || !crossOriginIsolated) location.replace('/index.html' + location.search);</script>
+<link rel="stylesheet" href="/game-shell.css">
+<script src="/game-controls.js"></script>
+<script src="/game-shell.js" defer></script>''', 1)
     return page
 
 
@@ -210,7 +230,8 @@ def main():
     if len({name.casefold() for name, _, _ in tasks}) != len(tasks):
         raise ValueError('Case collision or duplicate download path')
     (snap.output / 'play.html').write_text(build_page(page), encoding='utf-8')
-    for name in ['index.html', 'standalone-sw.js', 'static-server.cjs', '_headers', 'Start-Static.cmd', 'README.txt']:
+    for name in ['index.html', 'standalone-sw.js', 'static-server.cjs', '_headers', 'Start-Static.cmd', 'README.txt',
+                 'game-controls.js', 'game-shell.js', 'game-shell.css']:
         shutil.copyfile(BASE / 'static-runtime' / name, snap.output / name)
     print('Pinned build %s; %d files; %.2f GB expected' %
           (build, len(tasks), sum(size or 0 for _, size, _ in tasks) / 1e9), flush=True)

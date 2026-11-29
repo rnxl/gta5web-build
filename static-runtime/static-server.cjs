@@ -2,7 +2,7 @@
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
 const root=path.resolve(__dirname), port=Number(process.argv.slice(2).find(arg=>/^\d+$/.test(arg))??8080);
 const plain=process.argv.includes('--plain');
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.wasm':'application/wasm','.json':'application/json','.woff':'font/woff','.png':'image/png','.webp':'image/webp'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.json':'application/json','.woff':'font/woff','.png':'image/png','.webp':'image/webp'};
 const server=http.createServer(async(req,res)=>{
   const headers=plain?{'Accept-Ranges':'bytes'}:{'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp','Cross-Origin-Resource-Policy':'same-origin','Accept-Ranges':'bytes'};
   try{

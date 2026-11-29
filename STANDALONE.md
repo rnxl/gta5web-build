@@ -52,6 +52,18 @@ no upstream requests and implements no game API. Keep it open while playing.
 The game runs in the browser's WASM engine.
 If the default port is busy, `Start-Static.cmd 8081` chooses another one.
 
+The page loads automatically with no Start button. Story Mode is the first-use
+default; subsequent launches remember your last choice. The top **Story Mode**
+and **Sandbox** links switch modes and immediately load the selected game.
+`?mode=story` or `?mode=sandbox` overrides the saved choice.
+
+Click the loaded game once to capture the mouse. Escape releases the cursor
+and sends the native pause key. The browser requires this user gesture for
+pointer lock; loading itself needs no click. Use a separate browser tab if an
+embedded preview rejects capture. Native PC key codes, mouse-button ordering,
+relative mouse movement and wheel input go to the engine. Held controls are
+cleared on focus loss. The upstream XMR donation prompt is removed.
+
 Alternatively deploy the completed folder at the root of any HTTPS static
 host that supports byte ranges and the `application/wasm` MIME type. `_headers`
 supplies isolation headers for compatible static hosts. The browser service
@@ -66,7 +78,12 @@ computer has no internet connection.
 
 - `play.html` is the captured upstream page with small, explicit host changes:
   keep the standalone service worker, remove the external analytics script,
-  disable the live rendezvous and hide the Multiplayer entry.
+  disable the live rendezvous, hide the Multiplayer entry and remove the
+  donation message. The original `source-page.html` is retained for provenance.
+- `game-controls.js` replaces the upstream input handler while preserving its
+  shared-memory input layout and native PC bindings. It requests raw pointer
+  input when supported, falls back to normal pointer lock, and reports failed
+  capture. `game-shell.js` supplies the mode switch and capture hint.
 - The existing Emscripten engine, worker scripts, WebGPU renderer and audio
   worklet come directly from the pinned build.
 - `standalone-sw.js` implements batch file reads locally in the browser,
@@ -86,15 +103,19 @@ source or compile a different GTA executable.
 
 ```powershell
 .\runtime\python.exe -m unittest -q test_prepare_standalone.py test_verify_standalone.py
-node --test test_standalone.cjs test_static_host.cjs
+node --test test_game_controls.cjs test_standalone.cjs test_static_host.cjs
 ```
 
-The tests exercise download integrity, strict archive size checks, range I/O,
+The tests exercise native input forwarding, capture lifecycle and failure,
+automatic mode loading, download integrity, strict archive size checks, range I/O,
 split-file boundaries, batch semantics, isolation, foreign-network blocking and
 the absence of a batch API on the static server. They do not establish game
 playability. Real-browser evidence is in
 [verification/standalone-result.json](verification/standalone-result.json) and
-[the gameplay capture](verification/standalone-gameplay.jpg).
+[the gameplay capture](verification/standalone-gameplay.jpg). The input and
+automatic Story Mode follow-up is recorded in
+[verification/controls-result.json](verification/controls-result.json) and
+[the opening mission capture](verification/controls-storymode.jpg).
 
 ## Verified result — November 28, 2026
 
@@ -104,7 +125,7 @@ playability. Real-browser evidence is in
   `c6445914eec76d7c63fe3893ce8e319a9af623a52cb0862cb30989274d4b26c9`.
 - All 5,954 downloaded files passed a fresh SHA-256 check; no missing, changed
   or unrecorded source files remained.
-- 10 Python tests and 16 Node unit/HTTP tests passed.
+- 10 Python tests and 31 Node unit/HTTP tests passed after the control changes.
 - A real browser exercised shared memory, service-worker isolation and batch
   reads on a plain static host with no isolation headers and no batch API.
 - The complete game then ran from the same kind of plain static host at
@@ -117,5 +138,11 @@ playability. Real-browser evidence is in
   check; this is not a full-resolution performance benchmark.
 
 **Evidence rung: exercised** for GTA V Sandbox rendering and movement from
-local files. Story Mode, the GTA VI test map, missions, vehicles, save/load and
-subjective audio were not separately exercised. Multiplayer is disabled.
+local files, automatic first-use Story Mode launch, the rendered opening
+mission, and the Story Mode-to-Sandbox link. Native input memory and pointer
+capture behavior pass automated tests. The embedded preview rejected actual
+pointer lock, so real captured-mouse gameplay is not yet verified. Desktop
+browser automation could read the existing Chromium window but keyboard
+navigation did not take effect. Full mission progression, vehicles, save/load,
+the GTA VI test map and subjective audio were not separately exercised.
+Multiplayer is disabled.

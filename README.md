@@ -8,6 +8,10 @@ without the Python proxy or a connection to playgta5.com. See
 [STANDALONE.md](STANDALONE.md) for preparation, launch and verification commands.
 After preparation, run **Launch-WASM.cmd**. The complete pinned download and
 GTA V Sandbox rendering/movement were verified on November 28, 2026.
+The standalone launcher now loads automatically into Story Mode on first use
+and remembers the last selected mode. Story Mode and Sandbox are available in
+the top menu. Click the game once to capture the mouse; Escape releases it.
+The donation prompt is removed from the generated game page.
 The instructions below describe the earlier live-proxy and archival launcher.
 
 **Local/offline gameplay needs a separate snapshot.** This repository contains the JavaScript browser

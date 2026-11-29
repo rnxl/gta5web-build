@@ -9,6 +9,7 @@ function isolated(response) {
   headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
   headers.set('Cross-Origin-Resource-Policy', 'same-origin');
   if (response.url.endsWith('.wasm')) headers.set('Content-Type', 'application/wasm');
+  if (response.url.endsWith('.css')) headers.set('Content-Type', 'text/css');
   return new Response(response.body, {status:response.status,statusText:response.statusText,headers});
 }
 async function fileManifest(){

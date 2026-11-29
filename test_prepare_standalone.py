@@ -67,12 +67,17 @@ class DownloadTests(unittest.TestCase):
 if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
 const RV_URL = location.origin + '/rv';
 const isMode = (act) => act === 'story' || act === 'sandbox' || act === 'multi';
+const raw = "Donate XMR :) test-wallet";
 </script><script src="https://static.cloudflareinsights.com/beacon.min.js"></script>"""
         adapted = build_page(page)
         self.assertIn("scriptURL.endsWith('/standalone-sw.js')", adapted)
         self.assertIn("const RV_URL = '';", adapted)
         self.assertNotIn('static.cloudflareinsights.com', adapted)
         self.assertNotIn("|| act === 'multi'", adapted)
+        self.assertNotIn('Donate XMR', adapted)
+        self.assertNotIn('test-wallet', adapted)
+        self.assertIn('/game-controls.js', adapted)
+        self.assertIn('/game-shell.js', adapted)
 
 
 if __name__ == '__main__':

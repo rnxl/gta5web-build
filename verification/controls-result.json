@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-28",
+  "build": "d045dd0637",
+  "package": "standalone",
+  "runtime_url": "http://localhost:8080/",
+  "evidence_rung": "exercised",
+  "browser_checks": {
+    "first_use_automatically_enters_story": "passed; navigated from root without a click",
+    "story_opening_mission_rendering": "passed; rendered the bank interior and opening characters",
+    "story_to_sandbox": "passed; top mode link automatically launched Sandbox and rendered the world",
+    "sandbox_to_story": "passed; top mode link automatically launched Story Mode",
+    "sandbox_forward_movement": "passed; two held-W inputs visibly changed player/camera position toward the road",
+    "visible_donation_request": "absent",
+    "actual_pointer_lock": "not verified; embedded browser rejected capture and document.pointerLockElement remained null",
+    "rejected_capture_feedback": "passed; the page showed the rejection and did not claim a locked cursor"
+  },
+  "automated_checks": {
+    "python_unit_tests": 10,
+    "node_input_startup_unit_tests": 14,
+    "node_static_io_unit_tests": 10,
+    "node_http_tests": 7,
+    "all_passed": true,
+    "native_input_cases": [
+      "movement and modifier keys",
+      "shared modifier release",
+      "unlocked mouse does not rotate camera",
+      "captured relative deltas beyond viewport edges",
+      "legacy void-returning Pointer Lock API",
+      "raw-input fallback",
+      "capture rejection",
+      "capture click does not shoot",
+      "native mouse button ordering",
+      "release on blur",
+      "Escape unlock and native pause-key pulse",
+      "loading and interactive-element gating",
+      "captured wheel input",
+      "automatic Story/Sandbox startup"
+    ]
+  },
+  "desktop_browser_attempt": "Chromium window was readable, but keyboard navigation did not take effect; no captured-mouse result was inferred from this attempt",
+  "not_exercised": [
+    "real captured-mouse gameplay",
+    "full Story Mode mission progression",
+    "vehicles",
+    "save/load",
+    "subjective audio"
+  ],
+  "screenshot": "controls-storymode.jpg"
+}

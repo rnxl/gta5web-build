@@ -1,17 +1,26 @@
 """Check inventory sizes, engine signature, shader samples, and local HTTP I/O."""
-import gzip, hashlib, json, threading
+import argparse, gzip, hashlib, json, sys, threading
 from pathlib import Path
 from urllib.request import Request, urlopen
-from http.server import ThreadingHTTPServer
-from serve_local import Handler, ROOT
+from serve_local import LocalServer, OVERRIDES, resolve_root, snapshot_status
 
 BASE = Path(__file__).resolve().parent
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', help='existing snapshot folder')
+    options = parser.parse_args()
+    ROOT = resolve_root(options.root)
+    current = snapshot_status(ROOT)
+    if not current['ready']:
+        print(json.dumps(current, indent=2))
+        return 1
     inventory = json.loads((BASE / 'snapshot/manifest-sha256.json').read_text())
     missing = []
     wrong_size = []
     for rec in inventory:
+        if rec['path'] in OVERRIDES:
+            continue
         path = ROOT / rec['path'].lstrip('/')
         if not path.is_file():
             missing.append(rec['path'])
@@ -30,8 +39,10 @@ def main():
         '/b/8b0b5899ed/wgpu_worker.js', '/b/8b0b5899ed/shaders/index.json']]
     sample += [r for r in inventory if r.get('derived_from')][:2]
     for rec in sample:
+        if rec['path'] in OVERRIDES:
+            continue  # Updated checkout controls are served instead of archived copies.
         assert hashlib.sha256((ROOT / rec['path'].lstrip('/')).read_bytes()).hexdigest() == rec['sha256']
-    httpd = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    httpd = LocalServer(('127.0.0.1', 0), ROOT, status=current)
     worker = threading.Thread(target=httpd.serve_forever, daemon=True)
     worker.start()
     origin = 'http://127.0.0.1:%d' % httpd.server_port
@@ -39,7 +50,7 @@ def main():
         with urlopen(origin + '/') as response:
             assert response.headers['Cross-Origin-Opener-Policy'] == 'same-origin'
             assert response.headers['Cross-Origin-Embedder-Policy'] == 'require-corp'
-            assert response.read() == (ROOT / 'index.html').read_bytes()
+            assert response.read() == (BASE / 'homepage.html').read_bytes()
         with urlopen(Request(origin + '/b/8b0b5899ed/game.wasm', headers={'Range': 'bytes=0-7'})) as response:
             assert response.status == 206 and response.read() == b'\x00asm\x01\x00\x00\x00'
         name = 'common/data/Clouds.xml'
@@ -59,13 +70,14 @@ def main():
     report = {'inventory_files': len(inventory), 'inventory_bytes': sum(r['bytes'] for r in inventory),
         'data_manifest_files': len(manifest['files']), 'missing': missing, 'wrong_size': wrong_size,
         'uncovered_data_files': uncovered, 'source_size_discrepancies': discrepancies,
-        'sample_sha256_passed': len(sample), 'wasm_signature': 'passed',
+        'sample_sha256_passed': sum(r['path'] not in OVERRIDES for r in sample), 'wasm_signature': 'passed',
         'http_tests': ['isolation headers', 'index bytes', 'WASM range', 'plain batch', 'gzip batch'],
-        'hash_scope': 'All downloaded files hashed during transfer; selected small files rehashed afterward.',
+        'hash_scope': 'Selected non-overridden runtime files rehashed on this computer; controls served from checkout.',
         'browser_game_execution': 'not tested'}
     (BASE / 'snapshot/verification.json').write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
     assert not (missing or wrong_size or uncovered), 'snapshot incomplete'
+    return 0
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

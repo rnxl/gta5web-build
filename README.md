@@ -1,61 +1,133 @@
-# playgta5 Source Code
-This code is grabbed from playgta5.com before it got took down. You can run this locally or make it public hehe.
-This github page serves as archival for the original V1 port of the game,
+# GTA5Web archive — local launcher
 
-# V2 of Grand-V is releasing on a new github page,
+**Local/offline gameplay needs a separate snapshot.** This repository contains the JavaScript browser
+runtime, Windows Python runtime, manifests and a local server. The compiled
+`game.wasm` engine, game assets, shader packs, audio worklet and title files are
+absent. No engine C/C++ source or build recipe is included that could recreate
+the missing WebAssembly binary.
 
-https://github.com/SebasKitten/Grand-V
+A fresh clone in local mode opens a setup page with a current file inventory instead of a 404
+or an endless loading screen. This is an archival V1 snapshot for build
+`8b0b5899ed`; it is not a self-contained playable release.
 
-# Credits
-Shoutout to Sebas Furbastian on Telegram for scrapping this code. Idk what is his GitHub but here's the Telegram and X.
+## Start on Windows
 
-Telegram: @SebasKitten
+If you only have this repository, double-click **Launch-Online.cmd**. It starts
+the local server in online mode and streams the current build from
+**https://playgta5.com/**. The entire live build is forwarded together, so the
+archived JavaScript is not mixed with the newer engine. The source site must
+remain online; this does not create an offline copy. Multiplayer relay and
+other WebSocket services are not proxied.
 
-X: @Sebas_Kitten
+**Online mode is experimental.** HTTP forwarding tests pass, but the live site
+returned HTTP 522 during browser validation, and its direct sandbox launch
+stalled at engine startup. A playable session has not been verified. See
+[VALIDATION.md](VALIDATION.md) for the exact evidence and remaining blockers.
 
-# Link
-Telegram: https://t.me/reGRANDTA
+```powershell
+.\Launch-Online.cmd
+```
 
-Discord: https://discord.gg/MzFABxxSq7
+For the archived snapshot or the missing-files setup page:
 
+Double-click **Launch-Local.cmd**, or run:
 
-# Disclaimer
-I don't host the `.\mirror` folder since it has copyrighted content from Rockstar Games. Please find the files by yourself.
+```powershell
+.\Launch-Local.cmd
+```
 
-No copyrighted file is included in this repo. If Rockstar Games or any affiliated group think this repo has copyright infringement things, email me at shadany7824@gmail.com for me to took it down.
+The bundled Python starts a server at **http://localhost:8000/** and opens the
+default browser. Keep the launcher running. Press Ctrl+C to stop the server.
+No npm install or build step is needed.
 
-And don't email me for asking the mirror folder. I will not reply to the email.
+PowerShell also has a launcher, using the bundled runtime first:
 
-# How to use
-1. Download the ZIP or just `git clone` it. It should have all this file and folders.
-<p align="center">
-  <img src="media/Screenshot 2026-10-07 172103.png" alt="playgta5 SC">
-</p>
+```powershell
+.\Start-Local.ps1
+```
 
-2. Paste your `.mirror` folder at your desired path. (It should have 19.7 GB of file size. Check the pic below.)
-<p align="center">
-  <img src="media/Screenshot 2026-10-07 172216.png" alt="Folder Properties">
-</p>
-<p align="center">
-  <img src="media/Screenshot 2026-10-07 172718.png" alt="Folder Properties">
-</p>
-<p align="center">
-  <img src="media/Screenshot 2026-10-07 172758.png" alt="Folder Properties">
-</p>
+If port 8000 is busy, pass `--port 8001` (or `--port 0` for a free port).
+With an installed Python 3.11+, the server also runs on other operating systems:
 
-3. Run the `Launch-Local.cmd` and it will automatically open the URL at `http://localhost:8000/`.
+```sh
+python serve_local.py --open
+```
 
-4. Voila!
+## Supply the matching browser snapshot
 
-# Requirement
-Scripts require standard-library Python 3.11 or newer. The bundled Python path
-in the commands above is specific to the original PC; the portable ZIP instead
-provides `runtime\python.exe` and the double-click launcher.
-Completed files and `.part` transfers are retained for resumption. Final checks
-cover inventory sizes, runtime hash samples, WASM signature, HTTP isolation,
-range reads and both batch formats. Actual gameplay requires separate browser
-validation. A public client snapshot is not the site's original development repository.
+The archive inventory lists **12,475 external files / 21,157,112,150 bytes**
+after the seven control files provided by this checkout are excluded. The
+missing engine itself is **63,201,802 bytes**. A manifest records filenames and
+sizes; it does not contain the file contents. Ordinary retail GTA V files do
+not replace the missing browser engine and prepared snapshot layout.
 
-To resume with the current uncapped settings, append `--workers 32 --rate-mib 0`
-to the downloader command. Content lengths from HTTP take precedence over the
-source manifest when it is stale; mismatches are recorded explicitly.
+If you already have this snapshot, use this directory structure:
+
+```text
+gta5web/
+  Launch-Local.cmd
+  serve_local.py
+  runtime/python.exe
+  mirror/playgta5.com/
+    b/8b0b5899ed/
+      game.wasm
+      audio-worklet.js
+      shaders/...
+      title/...
+    data/...
+```
+
+Both `mirror` and `.mirror` are recognized. To keep an extracted snapshot on a
+different drive, pass its folder; files are served in place without copying:
+
+```powershell
+.\Launch-Local.cmd --root "D:\snapshot\mirror\playgta5.com"
+```
+
+`--root` also accepts the parent mirror directory or an extracted bundle whose
+`mirror/playgta5.com` contains the files. Alternatively set `GTA5WEB_ROOT`.
+The matching JavaScript and control manifests are served from this checkout,
+so launcher fixes do not require recopying scripts into the snapshot.
+
+The setup page is always available at **http://localhost:8000/__local/setup**.
+It checks file existence, sizes and the WASM signature, and lists missing or
+incomplete files. Recheck after adding files. Once the full inventory passes,
+the root URL serves the game page. The browser needs WebGPU, OffscreenCanvas,
+shared memory and hardware acceleration; setup checks those capabilities too.
+
+## Verification
+
+Check the inventory without starting the server (exit code 1 means incomplete):
+
+```powershell
+.\runtime\python.exe serve_local.py --check
+.\runtime\python.exe serve_local.py --check --root "D:\snapshot\mirror"
+```
+
+Run the server regression tests, which require no game files:
+
+```powershell
+.\runtime\python.exe -m unittest -q test_serve_local.py
+node --test test_loader.cjs
+```
+
+These tests use tiny fixtures. They exercise setup routing, script routing,
+isolation headers, WASM MIME type, byte ranges, plain/gzip batch I/O and failure
+handling. They do **not** execute the GTA engine or establish working gameplay.
+
+With a complete snapshot, `runtime\python.exe verify_snapshot.py --root "D:\snapshot"`
+adds selected hash checks and HTTP checks. Files under `snapshot/` contain
+historical reports from the original archival machine; they are not evidence
+that this checkout currently has the game assets or has passed gameplay tests.
+
+## Archive credits and research
+
+This repository preserves the original V1 client from playgta5.com. The original
+README credited Sebas Furbastian / [@SebasKitten](https://t.me/SebasKitten) for
+scraping it, and pointed to [SebasKitten/Grand-V](https://github.com/SebasKitten/Grand-V)
+for V2. Those references do not establish current availability or compatibility.
+
+The historical [asset investigation](INVESTIGATION.md) and
+[engine investigation](ENGINE_INVESTIGATION.md) describe the original snapshot.
+The original community links were [Telegram](https://t.me/reGRANDTA) and
+[Discord](https://discord.gg/MzFABxxSq7).

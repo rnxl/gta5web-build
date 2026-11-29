@@ -354,6 +354,10 @@ async function dropOldCache() {
 let lowMemory = false;		// set below (module scope: the ?mem readout further down also needs it)
 let startSize = [1280, 720], wantSize = null;		// set below (module scope: installInput uses them)
 if (!crossOriginIsolated) { document.getElementById('label').textContent = 'not cross-origin isolated: open the page over https (or localhost); the server sends COOP/COEP'; document.getElementById('label').style.color = '#e66'; }
+else if (!navigator.gpu || !HTMLCanvasElement.prototype.transferControlToOffscreen || typeof SharedArrayBuffer === 'undefined') {
+	document.getElementById('label').textContent = 'This game requires WebGPU, OffscreenCanvas and shared memory. Open localhost in a browser with hardware acceleration enabled.';
+	document.getElementById('label').style.color = '#e66';
+}
 else {
 	const offscreen = canvas.transferControlToOffscreen();
 	await dropOldCache();

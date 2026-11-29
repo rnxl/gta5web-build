@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA5Web · Local setup</title>
+<style>
+  :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #111713; color: #e4e9e4; }
+  body { max-width: 800px; margin: 0 auto; padding: 48px 24px; }
+  .eyebrow { color: #a8c5a6; letter-spacing: .15em; font-size: 12px; }
+  h1 { font-size: clamp(28px, 6vw, 42px); line-height: 1.15; margin: 18px 0; }
+  p { color: #bec7bf; } code { font: 14px/1.6 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  pre { white-space: pre-wrap; padding: 18px; background: #1b241d; border: 1px solid #354638; border-radius: 8px; }
+  a { color: #bde6b7; } button, .play { font: inherit; border: 1px solid #72936e; border-radius: 5px; padding: 9px 16px; background: #bde6b7; color: #122010; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; } button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  .play { display: inline-block; text-decoration: none; } [hidden] { display: none !important; }
+  dl { border-block: 1px solid #354638; padding-block: 16px; }
+  dt { color: #a9b5aa; } dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+  li { margin-block: 8px; } #missing { padding-left: 22px; } #status { min-height: 26px; }
+</style>
+<main>
+  <div class="eyebrow">GTA5WEB / LOCAL SETUP</div>
+  <h1 id="heading">Checking game files</h1>
+  <p id="status" role="status" aria-live="polite">Reading the local snapshot inventory…</p>
+  <p>This GitHub repository includes the browser scripts and a local server. It excludes the compiled
+    <code>game.wasm</code> engine, game data, shader packs, audio worklet and title assets.
+    A fresh clone cannot play the game by itself.</p>
+  <dl>
+    <dt>Snapshot folder</dt><dd><code id="root">Checking…</code></dd>
+    <dt>Engine</dt><dd id="engine">Checking…</dd>
+    <dt>Files</dt><dd id="files">Checking…</dd>
+  </dl>
+  <h2>Use an existing snapshot</h2>
+  <p>Extract the matching <code>8b0b5899ed</code> browser snapshot you already have.
+    Its site folder must contain <code>b/8b0b5899ed/game.wasm</code> and <code>data/</code>.
+    An ordinary GTA V installation has a different layout and does not supply this browser engine.</p>
+  <pre><code>gta5web/
+  Launch-Local.cmd
+  mirror/
+    playgta5.com/
+      b/8b0b5899ed/game.wasm
+      b/8b0b5899ed/audio-worklet.js
+      b/8b0b5899ed/shaders/…
+      b/8b0b5899ed/title/…
+      data/…</code></pre>
+  <p>Keep the files on another drive by passing their folder to the launcher:</p>
+  <pre><code>Launch-Local.cmd --root "D:\snapshot\mirror\playgta5.com"</code></pre>
+  <p>The server reads the files in place. Once they are available, recheck below.</p>
+  <p><button id="recheck" type="button">Recheck files</button> <a id="play" class="play" href="/" hidden>Start game</a></p>
+  <p id="browser" role="status"></p>
+  <details><summary>Missing or incomplete files</summary><ul id="missing"></ul>
+    <a href="/__local/status.json" download="gta5web-status.json">Download full file report</a>
+  </details>
+  <p>File checks confirm sizes and the engine signature. They do not establish successful gameplay.</p>
+</main>
+<script type="module">
+const el = (id) => document.getElementById(id);
+let filesReady = false;
+let browserReady = false;
+function updatePlay() { el('play').hidden = !filesReady || !browserReady; }
+async function checkFiles() {
+  el('recheck').disabled = true;
+  try {
+    const response = await fetch('/__local/status.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const s = await response.json();
+    filesReady = s.ready || s.online;
+    el('root').textContent = s.root;
+    el('heading').textContent = s.online ? 'Online mode is enabled' : s.ready ? 'Game files are ready' : 'Game files are missing';
+    el('status').textContent = s.online ? 'The game streams from playgta5.com. Internet access and an available upstream server are required.' : s.ready ? 'The snapshot passed its file check.' : 'Add the matching browser snapshot, or launch Launch-Online.cmd to stream the current live build.';
+    el('play').textContent = s.online ? 'Start online game' : 'Start game';
+    el('engine').textContent = s.wasm_valid ? 'WebAssembly signature found' : 'game.wasm is missing or invalid';
+    el('files').textContent = `${s.missing_count.toLocaleString()} missing (${(s.missing_bytes / 1e9).toFixed(2)} GB), ${s.wrong_size_count.toLocaleString()} wrong size`;
+    el('missing').replaceChildren();
+    const problems = [...s.missing.map((r) => r.path + ' — missing'), ...s.wrong_size.map((r) => r.path + ' — wrong size')];
+    for (const text of problems.slice(0, 30)) {
+      const li = document.createElement('li'); li.textContent = text; el('missing').append(li);
+    }
+    if (problems.length > 30) {
+      const li = document.createElement('li'); li.textContent = `${problems.length - 30} more files in the full report.`; el('missing').append(li);
+    }
+  } catch (e) {
+    filesReady = false;
+    el('status').textContent = 'File check failed: ' + e.message + '. Check that the local server is running.';
+  } finally { el('recheck').disabled = false; updatePlay(); }
+}
+async function checkBrowser() {
+  const missing = [];
+  if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') missing.push('cross-origin isolation');
+  if (!HTMLCanvasElement.prototype.transferControlToOffscreen) missing.push('OffscreenCanvas');
+  try { if (!navigator.gpu || !await navigator.gpu.requestAdapter()) missing.push('a WebGPU adapter'); }
+  catch { missing.push('a WebGPU adapter'); }
+  browserReady = !missing.length;
+  el('browser').textContent = missing.length
+    ? 'This browser is missing ' + missing.join(', ') + '. Open localhost in a browser with WebGPU and hardware acceleration enabled.'
+    : 'Browser check passed: shared memory, OffscreenCanvas and a WebGPU adapter are available.';
+  updatePlay();
+}
+el('recheck').addEventListener('click', () => { checkFiles(); checkBrowser(); });
+checkFiles(); checkBrowser();
+</script>
+</html>

@@ -19,8 +19,13 @@ self.onmessage = (ev) => {
 	if (m.shotRt) gq.set('shotrt', '1');		// ?shotrt=1 (with ?shot=N): every render target of one frame after the world is shown goes to the dev server (diagnosis)
 	if (m.gpuLimits) gq.set('limits', m.gpuLimits);		// ?limits=name:value,...: a smaller device (diagnosis of weaker GPUs)
 	const B = m.base || '';		// the page's URL prefix for everything it loads (index.html BASE): /b/<build> on the PHP host, empty otherwise
+	const bc0 = new BroadcastChannel('game-progress');
+	const fail = (text) => { console.error(text); bc0.postMessage({ error: text }); };
 	const gpu = new Worker(B + '/wgpu_worker.js' + (gq.toString() ? '?' + gq : ''));
 	const io = new Worker(B + '/io_worker.js');
+	gpu.onerror = (e) => fail('GPU worker failed: ' + e.message);
+	io.onerror = (e) => fail('File worker failed: ' + e.message);
+	self.addEventListener('unhandledrejection', (e) => fail('Engine startup failed: ' + e.reason));
 	io.postMessage({ init: true, base: self.location.origin + '/data/', noStore: !!m.noStore, record: !!m.record, trace: !!m.trace, log: !!m.remoteLog, noHints: !!m.noHints, bootset: m.lowMemory ? 'bootset_low.json' : 'bootset.json' });		// starts the prefetch of the boot read set at once		// HTTP reads of all engine threads (platform/file/httpfs_wasm.cpp); same reason to create it up front
 	let loaded = 0;
 	io.onmessage = (e) => { if (e.data.loaded && ++loaded === 2) start(); };
@@ -33,12 +38,12 @@ self.onmessage = (ev) => {
 			let res = null, err = null;
 			try { res = await fetch(B + '/game.wasm'); } catch (e) { err = e; }
 			if (res && res.ok) return res;
+			if (res && (res.status === 404 || res.status === 410)) throw new Error('game.wasm is missing. Check the snapshot folder at /__local/setup');
 			if (attempt >= 7) { if (res) throw new Error('HTTP ' + res.status + ' for game.wasm'); throw err; }
 			bc0.postMessage({ label: 'The server is busy, retrying (' + (attempt + 1) + ')' });
 			await new Promise((r) => setTimeout(r, Math.min(5000, 300 * 2 ** attempt) * (0.5 + Math.random())));
 		}
 	};
-	const bc0 = new BroadcastChannel('game-progress');
 	const start = () => {
 		const bc = new BroadcastChannel('game-progress');
 		self.Module = {
@@ -140,7 +145,7 @@ self.onmessage = (ev) => {
 		};
 		// __log/__logFlush come from prejs.js, which only exists once game.js is loaded: note the start line in the console.
 		console.log('loader: starting engine: ' + m.args.join(' ') + ' (cores ' + m.cores + ')');
-		importScripts(B + '/game.js');
+		try { importScripts(B + '/game.js'); }
+		catch (e) { fail('Engine script failed: ' + e.message); }
 	};
-	gpu.onerror = (e) => console.error('gpu worker failed to load: ' + e.message);
 };

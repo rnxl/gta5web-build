@@ -35,7 +35,7 @@ ones; a loading screen or stationary screenshot does not establish map stability
 Keep sound muted during automated browser verification.
 
 `python build_pages.py --output pages-dist` packages an already prepared build for Pages.
-Large files become content-addressed chunks of at most 20 MiB. The service worker serves
+Large files become content-addressed chunks of at most 2 MiB. The service worker serves
 their original URLs and exact byte ranges on the same origin, without reconstructing
 whole game archives in memory. `--prepare` downloads the pinned package first for a clean
 build host. See [CLOUDFLARE.md](CLOUDFLARE.md) for deployment details.

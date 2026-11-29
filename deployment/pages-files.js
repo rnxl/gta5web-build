@@ -33,7 +33,7 @@
   function create(options){
     const fetcher=options.fetcher,origin=options.origin;let manifestPromise;
     // Pages returns complete static files even when Range is supplied. Retain
-    // at most two 20 MiB chunks, coalesce concurrent reads and limit transfers.
+    // at most 40 MiB of chunks, coalesce concurrent reads and limit transfers.
     const cacheLimit=options.cacheBytes??40*1048576,cache=new Map(),pending=new Map(),queue=[];
     let cachedBytes=0,active=0,fullOnly=false;
     function pump(){while(active<2&&queue.length){const job=queue.shift();active++;

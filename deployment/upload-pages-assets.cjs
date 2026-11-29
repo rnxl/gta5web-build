@@ -10,7 +10,7 @@ const source = path.resolve(process.argv[2] || 'pages-dist');
 const cli = path.resolve(process.argv[3] || 'work/upload-tool/node_modules/wrangler/wrangler-dist/cli.js');
 const planOnly = process.argv.includes('--plan');
 const maxBytes = 2 * 1024 ** 3;
-const maxFiles = 256;
+const maxFiles = 1024;
 const files = [];
 function visit(folder) {
   for (const item of fs.readdirSync(folder, { withFileTypes: true })) {

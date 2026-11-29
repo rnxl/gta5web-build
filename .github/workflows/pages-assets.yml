@@ -27,8 +27,8 @@ jobs:
           python3 - <<'PY'
           import shutil
           free = shutil.disk_usage('.').free
-          if free < 50 * 1024**3:
-              raise SystemExit('At least 50 GiB of free runner storage is required')
+          if free < 75 * 1024**3:
+              raise SystemExit('At least 75 GiB of free runner storage is required')
           PY
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:

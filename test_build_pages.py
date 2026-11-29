@@ -52,6 +52,7 @@ class PagesPackagingTests(unittest.TestCase):
         entry = manifest['files']['/data/big.rpf']
         restored = b''.join((self.output / '_game/chunks' / (sha + '.bin')).read_bytes() for sha in entry['chunks'])
         self.assertEqual(restored, b'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' * 10)
+        self.assertEqual((self.output / 'data/big.rpf').read_bytes(), restored)
         self.assertEqual((self.source / 'index.html').read_bytes(), original)
         self.assertIn("q.set('muted','1')", (self.output / 'index.html').read_text())
         self.assertFalse((self.output / 'saves').exists())
@@ -81,6 +82,20 @@ class PagesPackagingTests(unittest.TestCase):
         self.assertEqual(prefix, original[:65536])
         self.assertEqual(record['head']['bytes'], 65536)
         self.assertEqual(archive.read_bytes(), original)
+
+    def test_previous_chunk_urls_remain_available_to_already_open_clients(self):
+        original = bytes(range(251)) * 40
+        self.write('data/legacy.rpf', '')
+        (self.source / 'data/legacy.rpf').write_bytes(original)
+        records = json.loads((self.source / 'file-integrity.json').read_text())
+        records.append({'path': '/data/legacy.rpf', 'bytes': len(original), 'sha256': hashlib.sha256(original).hexdigest()})
+        self.write('file-integrity.json', json.dumps(records))
+        with patch.object(build_pages, 'BASE', self.base), patch.object(build_pages, 'LEGACY_CHUNK_BYTES', 1024):
+            build_pages.package(self.source, self.output, chunk_bytes=256)
+        for start in range(0, len(original), 1024):
+            piece = original[start:start+1024]
+            sha = hashlib.sha256(piece).hexdigest()
+            self.assertEqual((self.output / '_game/chunks' / (sha + '.bin')).read_bytes(), piece)
 
     def test_service_worker_adaptation_requires_both_verified_transport_markers(self):
         with self.assertRaisesRegex(ValueError, 'marker changed'):

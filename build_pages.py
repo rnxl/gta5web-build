@@ -11,7 +11,8 @@ import sys
 from urllib.parse import quote
 
 BASE = Path(__file__).resolve().parent
-CHUNK_BYTES = 20 * 1048576
+CHUNK_BYTES = 2 * 1048576
+LEGACY_CHUNK_BYTES = 20 * 1048576
 MAX_ASSETS = 20000
 
 
@@ -27,6 +28,14 @@ def copy_file(source, target):
         os.link(source, target)
     except OSError:
         shutil.copyfile(source, target)
+
+
+def write_chunk(data, root):
+    sha = hashlib.sha256(data).hexdigest()
+    target = root / (sha + '.bin')
+    if not target.exists():
+        target.write_bytes(data)
+    return sha
 
 
 def content_type(name):
@@ -117,15 +126,22 @@ def package(source, output, chunk_bytes=CHUNK_BYTES):
                 manifest['files']['/' + quote(name, safe='/')] = {'size': size, 'chunkBytes': chunk_bytes,
                     'sha256': sha, 'type': content_type(name), 'chunks': [sha], 'direct': True}
         else:
-            chunks, whole = [], hashlib.sha256()
+            chunks, whole, legacy = [], hashlib.sha256(), bytearray()
             with path.open('rb') as handle:
                 while data := handle.read(chunk_bytes):
                     whole.update(data)
-                    chunk_sha = hashlib.sha256(data).hexdigest()
-                    chunks.append(chunk_sha)
-                    target = chunk_root / (chunk_sha + '.bin')
-                    if not target.exists():
-                        target.write_bytes(data)
+                    chunks.append(write_chunk(data, chunk_root))
+                    # Preserve the published 20 MiB URLs for open clients that
+                    # still hold the preceding manifest during this migration.
+                    if chunk_bytes < LEGACY_CHUNK_BYTES and size > LEGACY_CHUNK_BYTES:
+                        legacy.extend(data)
+                        while len(legacy) >= LEGACY_CHUNK_BYTES:
+                            write_chunk(legacy[:LEGACY_CHUNK_BYTES], chunk_root)
+                            del legacy[:LEGACY_CHUNK_BYTES]
+            if legacy:
+                write_chunk(legacy, chunk_root)
+            if chunk_bytes < LEGACY_CHUNK_BYTES and size <= LEGACY_CHUNK_BYTES:
+                copy_file(path, output / name)
             sha = whole.hexdigest()
             manifest['files']['/' + quote(name, safe='/')] = {'size': size, 'chunkBytes': chunk_bytes,
                 'sha256': sha, 'type': content_type(name), 'chunks': chunks}
@@ -162,6 +178,7 @@ def package(source, output, chunk_bytes=CHUNK_BYTES):
     if len(assets) > MAX_ASSETS or any(p.stat().st_size > 25 * 1048576 for p in assets):
         raise ValueError('Pages output exceeds its file-count or file-size limit')
     result = {'build': state['build'], 'inputFiles': len(paths), 'outputFiles': len(assets),
+        'primaryChunkBytes': chunk_bytes, 'compatibilityChunkBytes': LEGACY_CHUNK_BYTES,
         'inputBytes': total_bytes, 'chunkedFiles': sum(not file.get('direct') for file in manifest['files'].values()),
         'rangeFiles': len(manifest['files']),
         'headerFiles': sum('head' in file for file in manifest['files'].values()),

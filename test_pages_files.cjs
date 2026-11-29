@@ -11,6 +11,7 @@ function fixture(overrides={}){
     if(url.pathname==='/pages-files.json')return Response.json(manifest);
     if(!blobs.has(url.pathname))return new Response('ordinary-file');
     const bytes=blobs.get(url.pathname),range=rangeFor(headers.get('Range'),bytes.length);
+    if(overrides.wholeFiles)return new Response(bytes,{status:200});
     return new Response(bytes.subarray(range.start,range.end+1),{status:206,headers:{'Content-Range':`bytes ${range.start}-${range.end}/${bytes.length}`,...overrides.headers}});
   };
   return {data,manifest,requests,blobs,fetcher,read:create({origin:'http://test.local',fetcher,...overrides})};
@@ -62,4 +63,71 @@ test('chunked native module compiles through the real WebAssembly streaming API'
   const bytes=Buffer.from([0,97,115,109,1,0,0,0]),hash=createHash('sha256').update(bytes).digest('hex');
   const read=create({origin:'http://test.local',manifest:{schema:1,files:{'/engine.wasm':{size:8,chunkBytes:8,chunks:[hash],type:'application/wasm',sha256:hash}}},fetcher:async()=>new Response(bytes,{status:206,headers:{'Content-Range':'bytes 0-7/8'}})});
   assert.ok(await WebAssembly.compileStreaming(read('http://test.local/engine.wasm')) instanceof WebAssembly.Module);
+});
+
+test('Pages whole-file replies produce exact virtual ranges and reuse bounded cached chunks',async()=>{
+  const e=fixture({wholeFiles:true});
+  assert.equal(await(await e.read('http://test.local/runtime/game.wasm',{headers:{Range:'bytes=2-9'}})).text(),'cdefghij');
+  const before=e.requests.length;
+  const cached=await e.read('http://test.local/runtime/game.wasm',{headers:{Range:'bytes=1-6'}});
+  assert.equal(cached.status,206);assert.equal(cached.headers.get('Content-Range'),'bytes 1-6/14');
+  assert.equal(await cached.text(),'bcdefg');assert.equal(e.requests.length,before);
+  assert.equal(e.requests.filter(r=>r.path.includes('/chunks/')&&r.range).length,1);
+});
+
+test('whole-file cache evicts old chunks at its byte budget',async()=>{
+  const e=fixture({wholeFiles:true,cacheBytes:4});
+  for(const range of ['bytes=0-0','bytes=4-4','bytes=0-0'])await(await e.read('http://test.local/runtime/game.wasm',{headers:{Range:range}})).arrayBuffer();
+  assert.equal(e.requests.filter(r=>r.path.includes('/chunks/')).length,3);
+});
+
+test('whole-file fallback rejects same-size corrupt bytes and truncated or oversized files',async()=>{
+  for(const replacement of ['wxyz','abc','abcde']){
+    const e=fixture({wholeFiles:true}),key=e.blobs.keys().next().value;e.blobs.set(key,Buffer.from(replacement));
+    const response=await e.read('http://test.local/runtime/game.wasm',{headers:{Range:'bytes=0-0'}});
+    await assert.rejects(response.arrayBuffer(),/integrity mismatch|Truncated|Oversized/);
+  }
+});
+
+test('unchunked data files also receive verified virtual range responses on Pages',async()=>{
+  const bytes=Buffer.from('a small archive'),sha=createHash('sha256').update(bytes).digest('hex'),calls=[];
+  const read=create({origin:'http://test.local',manifest:{schema:1,files:{'/data/small.rpf':{
+    size:bytes.length,chunkBytes:20,chunks:[sha],sha256:sha,type:'application/octet-stream',direct:true}}},
+    fetcher:async(url,init)=>{calls.push(url);return new Response(bytes)}});
+  const response=await read('http://test.local/data/small.rpf',{headers:{Range:'bytes=2-6'}});
+  assert.equal(response.status,206);assert.equal(await response.text(),'small');assert.equal(calls[0],'http://test.local/data/small.rpf');
+});
+
+test('full-file native WASM compiles when Pages ignores the network Range header',async()=>{
+  const bytes=Buffer.from([0,97,115,109,1,0,0,0]),sha=createHash('sha256').update(bytes).digest('hex');
+  const read=create({origin:'http://test.local',manifest:{schema:1,files:{'/engine.wasm':{
+    size:8,chunkBytes:8,chunks:[sha],sha256:sha,type:'application/wasm'}}},fetcher:async()=>new Response(bytes)});
+  assert.ok(await WebAssembly.compileStreaming(read('http://test.local/engine.wasm')) instanceof WebAssembly.Module);
+});
+
+test('concurrent whole-chunk readers share transfer while one caller cancels independently',async()=>{
+  const e=fixture({wholeFiles:true});let release,secondCalls=0;
+  const gate=new Promise(resolve=>release=resolve),secondPath=[...e.blobs.keys()][1];
+  const read=create({origin:'http://test.local',manifest:e.manifest,fetcher:async(url,init)=>{
+    if(new URL(url).pathname===secondPath){secondCalls++;await gate;assert.equal(init.signal.aborted,false)}
+    return e.fetcher(url,init);
+  }});
+  await(await read('http://test.local/runtime/game.wasm',{headers:{Range:'bytes=0-0'}})).text();
+  const control=new AbortController();
+  const a=await read('http://test.local/runtime/game.wasm',{signal:control.signal,headers:{Range:'bytes=4-4'}});
+  const b=await read('http://test.local/runtime/game.wasm',{headers:{Range:'bytes=5-6'}});
+  const rejected=assert.rejects(a.text()),other=b.text();
+  await new Promise(resolve=>setImmediate(resolve));control.abort();release();
+  await rejected;assert.equal(await other,'fg');assert.equal(secondCalls,1);
+});
+
+test('parallel whole-file reads keep at most two network transfers active',async()=>{
+  const e=fixture({wholeFiles:true});let active=0,peak=0;
+  const read=create({origin:'http://test.local',manifest:e.manifest,fetcher:async(url,init)=>{
+    active++;peak=Math.max(peak,active);await new Promise(resolve=>setTimeout(resolve,5));
+    try{return await e.fetcher(url,init)}finally{active--}
+  }});
+  assert.deepEqual(await Promise.all([0,4,8,12].map(async at=>
+    (await read('http://test.local/runtime/game.wasm',{headers:{Range:`bytes=${at}-${at}`}})).text())),['a','e','i','m']);
+  assert.equal(peak,2);
 });

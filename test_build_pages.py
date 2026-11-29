@@ -26,7 +26,10 @@ class PagesPackagingTests(unittest.TestCase):
         self.write('runtime/game.wasm', 'abcdefghijklmnop')
         self.write('runtime/native-bindings.json', json.dumps({'module_file': 'game.wasm', 'output_sha256': hashlib.sha256(b'abcdefghijklmnop').hexdigest()}))
         self.write('data/big.rpf', '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' * 10)
-        self.write('file-integrity.json', json.dumps([{'path': '/data/big.rpf', 'bytes': 360, 'sha256': hashlib.sha256(b'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' * 10).hexdigest()}]))
+        self.write('data/small.rpf', 'small archive')
+        self.write('file-integrity.json', json.dumps([
+            {'path': '/data/big.rpf', 'bytes': 360, 'sha256': hashlib.sha256(b'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' * 10).hexdigest()},
+            {'path': '/data/small.rpf', 'bytes': 13, 'sha256': hashlib.sha256(b'small archive').hexdigest()}]))
         self.write('saves/do-not-publish', 'private')
         self.write('traversal-probe.js', 'private')
         (self.base / 'static-runtime').mkdir()
@@ -54,6 +57,8 @@ class PagesPackagingTests(unittest.TestCase):
         self.assertFalse((self.output / 'saves').exists())
         self.assertFalse((self.output / 'traversal-probe.js').exists())
         self.assertTrue(result['defaultMuted'])
+        self.assertTrue(manifest['files']['/data/small.rpf']['direct'])
+        self.assertEqual(manifest['files']['/data/small.rpf']['sha256'], hashlib.sha256(b'small archive').hexdigest())
 
     def test_existing_nonempty_output_is_preserved_and_rejected(self):
         self.output.mkdir()

@@ -13,7 +13,11 @@ The package contains larger WASM binaries and game archives, so it cannot be upl
 unchanged. `build_pages.py` verifies the pinned source inventory, emits 20 MiB chunks
 for large files and adds a service-worker transport. Small assets retain their URLs.
 Large files retain their virtual URLs, MIME types and exact HTTP range behavior.
-Full reads stream one chunk at a time; range reads fetch only the relevant bytes.
+Full reads stream one chunk at a time. Pages currently returns complete static files
+for Range requests, so the browser verifies bounded chunks and constructs exact partial
+responses itself. A 40 MiB LRU cache and at most two concurrent transfers reuse nearby
+reads without retaining entire archives. Hosts with native range support fetch only
+the requested bytes. Small data files receive the same verified range adaptation.
 All runtime asset requests stay on the Pages origin. There is no asset proxy or R2 bill.
 
 The deployed launcher defaults to muted audio. The ordinary local build and the 512 MiB

@@ -94,6 +94,11 @@ def package(source, output, chunk_bytes=CHUNK_BYTES):
         if size <= chunk_bytes:
             sha = digest(path)
             copy_file(path, output / name)
+            # Pages ignores Range for small files too. Index data files so the
+            # worker can return validated partial responses from bounded files.
+            if name.startswith('data/') and size:
+                manifest['files']['/' + quote(name, safe='/')] = {'size': size, 'chunkBytes': chunk_bytes,
+                    'sha256': sha, 'type': content_type(name), 'chunks': [sha], 'direct': True}
         else:
             chunks, whole = [], hashlib.sha256()
             with path.open('rb') as handle:
@@ -136,7 +141,8 @@ def package(source, output, chunk_bytes=CHUNK_BYTES):
     if len(assets) > MAX_ASSETS or any(p.stat().st_size > 25 * 1048576 for p in assets):
         raise ValueError('Pages output exceeds its file-count or file-size limit')
     result = {'build': state['build'], 'inputFiles': len(paths), 'outputFiles': len(assets),
-        'inputBytes': total_bytes, 'chunkedFiles': len(manifest['files']),
+        'inputBytes': total_bytes, 'chunkedFiles': sum(not file.get('direct') for file in manifest['files'].values()),
+        'rangeFiles': len(manifest['files']),
         'outputBytes': sum(p.stat().st_size for p in assets), 'largestFileBytes': max(p.stat().st_size for p in assets),
         'defaultMuted': True, 'foreignAssetOrigin': None}
     print(json.dumps(result, indent=2), flush=True)

@@ -55,6 +55,12 @@ test('service worker supplies isolation headers',()=>{
   assert.equal(response.headers.get('Cross-Origin-Opener-Policy'),'same-origin');
   assert.equal(response.headers.get('Cross-Origin-Embedder-Policy'),'require-corp');
 });
+
+test('canonical page redirects and network errors retain their original status-zero response',()=>{
+  const e=environment(),redirect=Response.error(),failure=Response.error();
+  Object.defineProperty(redirect,'type',{value:'opaqueredirect'});
+  assert.equal(e.isolated(redirect),redirect);assert.equal(e.isolated(failure),failure);
+});
 test('foreign-origin requests are blocked without contacting a remote host',async()=>{
   const e=environment();let result;
   e.events.fetch({request:new Request('https://playgta5.com/data/file.bin'),respondWith:p=>result=p});

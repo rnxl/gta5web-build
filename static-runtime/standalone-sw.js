@@ -5,6 +5,9 @@ const MAX_BATCH = 64 * 1024 * 1024;
 let manifestPromise;
 const stats={requests:0,batches:0,blockedForeignRequests:0,rangeRetries:0,rangeErrors:0};
 function isolated(response) {
+  // Navigation redirects are opaque responses with status 0. Returning the
+  // original lets the browser follow them; reconstructing them is invalid.
+  if (response.status === 0) return response;
   const headers = new Headers(response.headers);
   headers.set('Cross-Origin-Opener-Policy', 'same-origin');
   headers.set('Cross-Origin-Embedder-Policy', 'require-corp');

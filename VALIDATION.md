@@ -16,7 +16,8 @@
 - The inline modules in `homepage.html` and `setup.html` passed Node syntax checks.
 
 These are server, setup and simulated worker checks. They do not execute the
-missing archived engine or establish a playable game.
+missing archived engine. The separate real-browser evidence below establishes
+the online-mode result.
 
 ## Current checkout inventory
 
@@ -29,20 +30,31 @@ missing archived engine or establish a playable game.
 - No C/C++ engine source or build configuration exists in this repository to
   generate the missing engine from its JavaScript wrapper.
 
-## Live-source browser attempt
+## Live-source browser result — exercised
 
 The supplied source, `https://playgta5.com/`, loaded its current page and a
 loader URL under build `d045dd0637`. This differs from the archived build.
-Sandbox Mode → GTA V Map reached “Starting the engine” at 72%, then reported
-no engine log line for 30 seconds. No playable world was observed.
+The initial direct launch stalled at engine startup; the local online route
+subsequently completed a GTA V Sandbox launch.
 
-The experimental local online route returned the upstream's **HTTP 522**.
+An initial local online request returned the upstream's **HTTP 522**.
 Separate HTTP requests for the live manifest and supporting scripts returned
 403 or timed out. Subsequent requests using the browser's headers succeeded:
 the local online route loaded the current engine, manifest, shaders and game
-data. The low-memory/two-core/no-persistent-cache launch passed archive mounting
-and reached first-frame initialization, with more than 260 MB streamed. World
-rendering and movement were not yet observed at this checkpoint.
+data. The low-memory/two-core/no-persistent-cache launch passed archive mounting,
+streamed at least 886 MB before the loading screen cleared, and rendered the city.
+Two W-key holds (1.2 seconds and 2 seconds) moved the player along the sidewalk
+and into the road. Screenshots showed the changed player/camera position and
+rendered roads, buildings, minimap and character. The in-game counter reported
+roughly 51–63 FPS in the small browser viewport used for this test; this is not
+a full-resolution performance benchmark. Audio was not independently assessed.
+
+The successful browser URL was
+`http://localhost:8001/?low=1&cores=2&nocache=1&console=1`.
+The launcher now opens the same low-memory/two-core/no-persistent-cache profile
+without verbose console output. The first cold launch took about 12 minutes in
+this session, including upstream delays. The server and browser remained open
+with the running game at completion.
 
 A request to the archived WASM URL returned a WebAssembly
 header, but the entire binary and its hash were not validated. That header
@@ -50,8 +62,10 @@ does not establish that the matching archived snapshot remains available.
 
 Online mode keeps the current remote page, engine and assets together. It
 does not fill or validate the offline archive, bypass upstream errors, or
-proxy multiplayer WebSocket services. Successful gameplay remains blocked
-by a complete matching offline snapshot or a working live source/runtime.
+proxy multiplayer WebSocket services. Sandbox rendering and forward movement
+were exercised. Story Mode, missions, vehicles, multiplayer, save/load and audio
+were not independently tested. Offline gameplay still requires the complete
+matching snapshot; online gameplay depends on the live source remaining available.
 
 Reports elsewhere in `snapshot/` are historical records from the original
 archival machine, not results from this checkout.

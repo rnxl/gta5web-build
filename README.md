@@ -19,10 +19,11 @@ archived JavaScript is not mixed with the newer engine. The source site must
 remain online; this does not create an offline copy. Multiplayer relay and
 other WebSocket services are not proxied.
 
-**Online mode is experimental.** HTTP forwarding tests pass, but the live site
-returned HTTP 522 during browser validation, and its direct sandbox launch
-stalled at engine startup. A playable session has not been verified. See
-[VALIDATION.md](VALIDATION.md) for the exact evidence and remaining blockers.
+**GTA V Sandbox Mode was exercised in a real browser:** the city rendered and
+holding W moved the player from the sidewalk into the road. This uses the live
+site; it is not offline play. The first cold launch took about 12 minutes in this
+test and encountered transient upstream failures before loading successfully.
+See [VALIDATION.md](VALIDATION.md) for the exact evidence and remaining limits.
 
 ```powershell
 .\Launch-Online.cmd
